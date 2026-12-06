@@ -14,7 +14,10 @@ export async function GET(req: NextRequest) {
       where,
       orderBy: [{ date: "desc" }, { timeSlot: "desc" }],
       take: 100,
-      include: { items: { include: { service: true, staff: true } } },
+      include: {
+        salon: { select: { id: true, name: true, nameAr: true, slug: true } },
+        items: { include: { service: true, staff: true } },
+      },
     });
     return NextResponse.json({ appointments });
   } catch (err: any) {
@@ -111,6 +114,7 @@ export async function PATCH(req: NextRequest) {
     if (data.status === "DONE" && data.paymentStatus === "PAID") {
       await (prisma as any).treasuryTransaction.create({
         data: {
+          salonId: updated.salonId,
           type: "IN",
           category: "APPOINTMENT",
           amount: updated.finalPrice || updated.totalPrice,

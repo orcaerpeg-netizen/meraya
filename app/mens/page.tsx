@@ -26,18 +26,21 @@ export default function MensPage() {
   const [search, setSearch] = useState("");
 
   useEffect(() => {
-    fetch("/api/salons?gender=MENS&limit=50")
+    fetch("/api/salons?gender=MENS&limit=100")
       .then((r) => r.json())
       .then((d) => { setSalons(d.salons || []); setLoading(false); })
       .catch(() => setLoading(false));
   }, []);
 
-  const filtered = salons.filter(
-    (s) =>
-      !search ||
-      (s.nameAr || s.name).includes(search) ||
-      (s.address || "").includes(search)
-  );
+  const filtered = salons.filter((s) => {
+    const q = search.trim().toLowerCase();
+    return (
+      !q ||
+      (s.nameAr || "").toLowerCase().includes(q) ||
+      s.name.toLowerCase().includes(q) ||
+      (s.address || "").toLowerCase().includes(q)
+    );
+  });
 
   return (
     <div className="min-h-screen bg-white" dir="rtl">

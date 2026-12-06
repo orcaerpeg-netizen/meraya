@@ -3,14 +3,35 @@ import { useState, useEffect, useRef } from "react";
 import Link from "next/link";
 import {
   Scissors, Eye, EyeOff, LogOut, LayoutDashboard, Store,
-  Users, Calendar, Image, DollarSign, Settings, Plus, Edit,
+  Users, Calendar, DollarSign, Settings, Plus, Edit,
   Trash2, CheckCircle, X, Upload, Star, Clock, MapPin,
-  ArrowUp, ArrowDown, Menu, ChevronLeft, Shield, Sparkles
+  ArrowUp, ArrowDown, Menu, ChevronLeft, Shield, Sparkles,
+  KeyRound, Power, Search, Copy, ExternalLink
 } from "lucide-react";
+import { AVATAR_PRESETS } from "@/lib/avatars";
 
-type CurrentUser = { id: string; username: string; name: string; role: string };
+type SalonSummary = {
+  id: string;
+  name: string;
+  nameAr: string | null;
+  slug: string;
+  gender: string;
+  isActive: boolean;
+  logoUrl: string | null;
+  city?: string | null;
+};
 
-// ─── IMAGE UPLOAD HELPER ───────────────────────────────────────
+type CurrentUser = {
+  id: string;
+  username: string;
+  name: string;
+  title?: string | null;
+  role: string;
+  salonId?: string | null;
+  avatarUrl?: string | null;
+  salon?: SalonSummary | null;
+};
+
 async function uploadImage(file: File): Promise<string> {
   return new Promise((resolve, reject) => {
     const reader = new FileReader();
@@ -29,7 +50,6 @@ async function uploadImage(file: File): Promise<string> {
   });
 }
 
-// ─── IMAGE UPLOAD COMPONENT ────────────────────────────────────
 function ImageUploader({ value, onChange, label }: { value: string; onChange: (url: string) => void; label?: string }) {
   const ref = useRef<HTMLInputElement>(null);
   const [loading, setLoading] = useState(false);
@@ -39,19 +59,35 @@ function ImageUploader({ value, onChange, label }: { value: string; onChange: (u
       <div className="flex items-center gap-3">
         {value && <img src={value} alt="" className="w-16 h-16 rounded-xl object-cover border border-gray-200" />}
         <div>
-          <button type="button" onClick={() => ref.current?.click()}
+          <button
+            type="button"
+            onClick={() => ref.current?.click()}
             className="flex items-center gap-2 px-4 py-2 rounded-xl bg-teal-50 text-teal-700 font-bold text-xs border border-teal-200 hover:bg-teal-100 transition disabled:opacity-50"
-            disabled={loading}>
+            disabled={loading}
+          >
             <Upload size={14} />
             <span>{loading ? "جاري الرفع..." : "رفع صورة"}</span>
           </button>
-          <input ref={ref} type="file" accept="image/*" className="hidden" onChange={async (e) => {
-            const file = e.target.files?.[0]; if (!file) return;
-            setLoading(true);
-            try { const url = await uploadImage(file); onChange(url); }
-            catch { alert("فشل رفع الصورة"); }
-            finally { setLoading(false); e.target.value = ""; }
-          }} />
+          <input
+            ref={ref}
+            type="file"
+            accept="image/*"
+            className="hidden"
+            onChange={async (e) => {
+              const file = e.target.files?.[0];
+              if (!file) return;
+              setLoading(true);
+              try {
+                const url = await uploadImage(file);
+                onChange(url);
+              } catch {
+                alert("فشل رفع الصورة");
+              } finally {
+                setLoading(false);
+                e.target.value = "";
+              }
+            }}
+          />
         </div>
       </div>
     </div>
@@ -60,6 +96,9 @@ function ImageUploader({ value, onChange, label }: { value: string; onChange: (u
 
 export default function AdminPage() {
   const [currentUser, setCurrentUser] = useState<CurrentUser | null>(null);
+  // Maestro can switch into any salon context temporarily ("Impersonate / Manage Salon")
+  const [managedSalon, setManagedSalon] = useState<SalonSummary | null>(null);
+
   const [loginForm, setLoginForm] = useState({ username: "", password: "", pinCode: "" });
   const [showPass, setShowPass] = useState(false);
   const [showPin, setShowPin] = useState(false);
@@ -71,61 +110,115 @@ export default function AdminPage() {
   // Data state
   const [salons, setSalons] = useState<any[]>([]);
   const [appointments, setAppointments] = useState<any[]>([]);
+  const [services, setServices] = useState<any[]>([]);
   const [treasury, setTreasury] = useState<any>({ transactions: [], totalIn: 0, totalOut: 0, balance: 0 });
   const [users, setUsers] = useState<any[]>([]);
   const [loading, setLoading] = useState(false);
+  const [toastMsg, setToastMsg] = useState("");
+
+  // Filters in Maestro Salons Directory Tab
+  const [salonSearch, setSalonSearch] = useState("");
+  const [salonAreaFilter, setSalonAreaFilter] = useState("ALL");
+  const [salonStatusFilter, setSalonStatusFilter] = useState("ALL");
 
   // Modals
   const [salonModal, setSalonModal] = useState(false);
   const [editingSalon, setEditingSalon] = useState<any>(null);
   const [salonForm, setSalonForm] = useState<any>({
-    name: "", nameAr: "", slug: "", gender: "BOTH", description: "",
-    phone: "", whatsapp: "", address: "", city: "", openTime: "09:00",
-    closeTime: "22:00", workDays: "sat,sun,mon,tue,wed,thu", logoUrl: "", coverUrl: "",
+    name: "", nameAr: "", slug: "", gender: "WOMENS", subCategory: "صالون شعر وتجميل",
+    description: "", phone: "", whatsapp: "", address: "", city: "الشيخ زايد",
+    openTime: "10:00", closeTime: "22:00", workDays: "sat,sun,mon,tue,wed,thu,fri",
+    logoUrl: "", coverUrl: "",
+  });
+
+  const [credSalon, setCredSalon] = useState<any>(null);
+
+  const [serviceModal, setServiceModal] = useState(false);
+  const [editingService, setEditingService] = useState<any>(null);
+  const [serviceForm, setServiceForm] = useState({
+    nameAr: "", name: "", price: "", discountPrice: "", duration: "45", gender: "WOMENS", description: "",
   });
 
   const [txModal, setTxModal] = useState(false);
   const [txForm, setTxForm] = useState({ type: "IN", category: "OTHER", amount: "", description: "", paymentMethod: "CASH" });
 
   const [userModal, setUserModal] = useState(false);
-  const [userForm, setUserForm] = useState({ username: "", password: "", pinCode: "", name: "", role: "ADMIN" });
+  const [editingUser, setEditingUser] = useState<any>(null);
+  const [userForm, setUserForm] = useState({
+    username: "", password: "123456789", pinCode: "111111", name: "", title: "طاقم العمل", role: "STAFF", avatarUrl: AVATAR_PRESETS[1],
+  });
 
-  // ── LOAD from localStorage ──
+  // Self Security / Profile Update State
+  const [profileForm, setProfileForm] = useState({
+    name: "", title: "", password: "", pinCode: "", avatarUrl: "",
+  });
+  const [profileSaving, setProfileSaving] = useState(false);
+
+  const notify = (msg: string) => {
+    setToastMsg(msg);
+    setTimeout(() => setToastMsg((cur) => (cur === msg ? "" : cur)), 3500);
+  };
+
   useEffect(() => {
     const saved = localStorage.getItem("meraya_admin_user");
     if (saved) {
-      try { setCurrentUser(JSON.parse(saved)); } catch {}
+      try {
+        const parsed = JSON.parse(saved);
+        setCurrentUser(parsed);
+        setProfileForm({
+          name: parsed.name || "",
+          title: parsed.title || "",
+          password: "",
+          pinCode: "",
+          avatarUrl: parsed.avatarUrl || AVATAR_PRESETS[0],
+        });
+      } catch {}
     }
   }, []);
 
-  // ── LOAD DATA after login ──
+  const isOwner = currentUser?.role === "OWNER";
+  const activeSalon = isOwner ? managedSalon : currentUser?.salon || null;
+  const activeSalonId = isOwner ? managedSalon?.id || null : currentUser?.salonId || null;
+
   useEffect(() => {
     if (!currentUser) return;
     loadAll();
-  }, [currentUser]);
+  }, [currentUser, activeSalonId]);
 
   async function loadAll() {
+    if (!currentUser) return;
     setLoading(true);
     try {
-      const [salonsRes, aptsRes, txRes, usersRes] = await Promise.all([
-        fetch("/api/salons?limit=100"),
-        fetch("/api/appointments?limit=100"),
-        fetch("/api/treasury"),
-        fetch("/api/auth/users"),
+      const qsSalon = activeSalonId ? `salonId=${encodeURIComponent(activeSalonId)}` : "";
+      const [salonsRes, aptsRes, txRes, usersRes, svcRes] = await Promise.all([
+        fetch(isOwner ? "/api/salons?includeInactive=1&limit=200" : `/api/salons?limit=200`),
+        fetch(`/api/appointments?${qsSalon}`),
+        fetch(`/api/treasury?${qsSalon}`),
+        fetch(`/api/auth/users?${qsSalon}`),
+        activeSalonId ? fetch(`/api/services?${qsSalon}`) : Promise.resolve(null),
       ]);
-      const [s, a, t, u] = await Promise.all([salonsRes.json(), aptsRes.json(), txRes.json(), usersRes.json()]);
+
+      const [s, a, t, u, sv] = await Promise.all([
+        salonsRes.json(),
+        aptsRes.json(),
+        txRes.json(),
+        usersRes.json(),
+        svcRes ? svcRes.json() : Promise.resolve({ services: [] }),
+      ]);
+
       setSalons(s.salons || []);
       setAppointments(a.appointments || []);
       setTreasury(t);
       setUsers(u.users || []);
+      setServices(sv?.services || []);
     } catch {}
     setLoading(false);
   }
 
-  // ── LOGIN ──
   async function handleLogin(e: React.FormEvent) {
     e.preventDefault();
-    setLoginLoading(true); setLoginError("");
+    setLoginLoading(true);
+    setLoginError("");
     const res = await fetch("/api/auth/login", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
@@ -135,64 +228,231 @@ export default function AdminPage() {
     setLoginLoading(false);
     if (data.success) {
       setCurrentUser(data.user);
+      setManagedSalon(null);
+      setProfileForm({
+        name: data.user.name || "",
+        title: data.user.title || "",
+        password: "",
+        pinCode: "",
+        avatarUrl: data.user.avatarUrl || AVATAR_PRESETS[0],
+      });
       localStorage.setItem("meraya_admin_user", JSON.stringify(data.user));
     } else {
       setLoginError(data.error || "بيانات الدخول غلط");
     }
   }
 
-  // ── LOGOUT ──
   function handleLogout() {
     setCurrentUser(null);
+    setManagedSalon(null);
     localStorage.removeItem("meraya_admin_user");
   }
 
-  // ── SAVE SALON ──
+  function openStaffKioskForSalon(slug: string) {
+    localStorage.setItem(`meraya_kiosk_unlocked_${slug}`, "1");
+    window.open(`/salon/${slug}/staff`, "_blank", "noopener,noreferrer");
+  }
+
+  // ── SALON CRUD & TOGGLE (MAESTRO POWER) ──
   async function handleSaveSalon(e: React.FormEvent) {
     e.preventDefault();
     const payload = { ...salonForm };
-    if (!payload.slug) payload.slug = payload.name.toLowerCase().replace(/\s+/g, "-").replace(/[^\w-]/g, "");
-    const method = "POST";
-    const url = editingSalon ? "/api/salons" : "/api/salons";
+    if (!payload.slug) {
+      payload.slug = (payload.name || payload.nameAr || "")
+        .toLowerCase()
+        .replace(/\s+/g, "-")
+        .replace(/[^\w-]/g, "");
+    }
     const body = editingSalon ? { id: editingSalon.id, ...payload } : payload;
-    const res = await fetch(url, { method: editingSalon ? "PATCH" : "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+    const res = await fetch("/api/salons", {
+      method: editingSalon ? "PATCH" : "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(body),
+    });
     const data = await res.json();
-    if (data.success) { setSalonModal(false); loadAll(); }
-    else alert(data.error);
+    if (data.success) {
+      setSalonModal(false);
+      await loadAll();
+      notify(editingSalon ? "تم تحديث بيانات المركز بنجاح" : "تمت إضافة المركز وإنشاء حساباته الموحدة بنجاح");
+    } else {
+      alert(data.error);
+    }
+  }
+
+  async function toggleSalonActive(salon: any) {
+    const res = await fetch("/api/salons", {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ id: salon.id, isActive: !salon.isActive }),
+    });
+    const data = await res.json();
+    if (data.success) {
+      await loadAll();
+      notify(`${!salon.isActive ? "✅ تم تفعيل" : "⛔ تم تعطيل"} مركز ${salon.nameAr || salon.name}`);
+    }
   }
 
   async function deleteSalon(id: string) {
-    if (!confirm("مؤكد حذف الصالون؟")) return;
-    await fetch("/api/salons", { method: "DELETE", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ id }) });
-    loadAll();
+    if (!confirm("مؤكد حذف المركز نهائياً بكل خدماته وحساباته؟")) return;
+    await fetch("/api/salons", {
+      method: "DELETE",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ id }),
+    });
+    await loadAll();
+    notify("تم حذف المركز");
   }
 
+  // ── SERVICES CRUD (SALON LEVEL) ──
+  async function handleSaveService(e: React.FormEvent) {
+    e.preventDefault();
+    if (!activeSalonId) return;
+    const payload = {
+      salonId: activeSalonId,
+      nameAr: serviceForm.nameAr,
+      name: serviceForm.name || serviceForm.nameAr,
+      price: parseFloat(serviceForm.price) || 0,
+      discountPrice: serviceForm.discountPrice ? parseFloat(serviceForm.discountPrice) : null,
+      duration: parseInt(serviceForm.duration, 10) || 30,
+      gender: serviceForm.gender,
+      description: serviceForm.description,
+    };
+    const res = await fetch("/api/services", {
+      method: editingService ? "PATCH" : "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(editingService ? { id: editingService.id, ...payload } : payload),
+    });
+    const data = await res.json();
+    if (data.success) {
+      setServiceModal(false);
+      await loadAll();
+      notify("تم حفظ الخدمة بنجاح");
+    }
+  }
+
+  async function handleDeleteService(id: string) {
+    if (!confirm("حذف هذه الخدمة؟")) return;
+    await fetch("/api/services", {
+      method: "DELETE",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ id }),
+    });
+    await loadAll();
+  }
+
+  // ── APPOINTMENTS & TREASURY ──
   async function handleUpdateAppointment(id: string, updates: any) {
-    await fetch("/api/appointments", { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ id, ...updates }) });
-    loadAll();
+    await fetch("/api/appointments", {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ id, ...updates }),
+    });
+    await loadAll();
   }
 
   async function handleAddTx(e: React.FormEvent) {
     e.preventDefault();
-    await fetch("/api/treasury", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ ...txForm, amount: parseFloat(txForm.amount), createdBy: currentUser?.name }) });
-    setTxModal(false); loadAll();
+    await fetch("/api/treasury", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        ...txForm,
+        salonId: activeSalonId || null,
+        amount: parseFloat(txForm.amount),
+        createdBy: currentUser?.name || "admin",
+      }),
+    });
+    setTxModal(false);
+    setTxForm({ type: "IN", category: "OTHER", amount: "", description: "", paymentMethod: "CASH" });
+    await loadAll();
+    notify("تم ترحيل الحركة المالية للخزينة");
   }
 
-  async function handleAddUser(e: React.FormEvent) {
+  // ── USERS / KIOSK PIN ACCOUNTS CRUD ──
+  async function handleSaveUser(e: React.FormEvent) {
     e.preventDefault();
-    const res = await fetch("/api/auth/users", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ ...userForm, callerRole: currentUser?.role }) });
+    const targetSalonId = editingUser ? editingUser.salonId : activeSalonId || null;
+    const payload: any = {
+      ...userForm,
+      salonId: targetSalonId,
+      callerRole: currentUser?.role,
+      callerId: currentUser?.id,
+      callerSalonId: activeSalonId,
+    };
+
+    const res = await fetch("/api/auth/users", {
+      method: editingUser ? "PATCH" : "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(editingUser ? { id: editingUser.id, ...payload } : payload),
+    });
     const data = await res.json();
-    if (data.success) { setUserModal(false); loadAll(); }
-    else alert(data.error);
+    if (data.success) {
+      setUserModal(false);
+      await loadAll();
+      notify(editingUser ? "تم تحديث بيانات الموظف والـ PIN بنجاح" : "تمت إضافة الموظف بأفاتار وكود PIN بنجاح");
+    } else {
+      alert(data.error);
+    }
   }
 
   async function toggleUserActive(id: string, isActive: boolean, name: string) {
     if (!confirm(`${isActive ? "تعطيل" : "تفعيل"} حساب ${name}؟`)) return;
-    await fetch("/api/auth/users", { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ id, isActive: !isActive, callerRole: currentUser?.role }) });
-    loadAll();
+    await fetch("/api/auth/users", {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        id,
+        isActive: !isActive,
+        callerRole: currentUser?.role,
+        callerSalonId: activeSalonId,
+      }),
+    });
+    await loadAll();
   }
 
-  // ── STATUS COLOR ──
+  async function deleteUserAccount(id: string, name: string) {
+    if (!confirm(`حذف حساب (${name}) نهائياً؟`)) return;
+    await fetch("/api/auth/users", {
+      method: "DELETE",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ id, callerRole: currentUser?.role, callerSalonId: activeSalonId }),
+    });
+    await loadAll();
+  }
+
+  async function handleSelfProfileSave(e: React.FormEvent) {
+    e.preventDefault();
+    if (!currentUser) return;
+    setProfileSaving(true);
+    const res = await fetch("/api/auth/users", {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        id: currentUser.id,
+        name: profileForm.name,
+        title: profileForm.title,
+        avatarUrl: profileForm.avatarUrl,
+        ...(profileForm.password ? { password: profileForm.password } : {}),
+        ...(profileForm.pinCode ? { pinCode: profileForm.pinCode } : {}),
+        callerRole: currentUser.role,
+        callerId: currentUser.id,
+        callerSalonId: currentUser.salonId,
+      }),
+    });
+    const data = await res.json();
+    setProfileSaving(false);
+    if (data.success && data.user) {
+      const merged = { ...currentUser, ...data.user };
+      setCurrentUser(merged);
+      localStorage.setItem("meraya_admin_user", JSON.stringify(merged));
+      setProfileForm((p) => ({ ...p, password: "", pinCode: "" }));
+      await loadAll();
+      notify("✅ تم حفظ تعديلات حسابك وكلمة المرور والـ PIN");
+    } else {
+      alert(data.error || "تعذر الحفظ");
+    }
+  }
+
   const statusColor: Record<string, string> = {
     PENDING: "bg-yellow-100 text-yellow-700",
     CONFIRMED: "bg-blue-100 text-blue-700",
@@ -206,13 +466,15 @@ export default function AdminPage() {
     DONE: "منتهي", CANCELLED: "ملغي", NO_SHOW: "لم يحضر",
   };
 
+  // Tabs dynamically adapt to Maestro Global View vs Specific Salon View
   const tabs = [
     { id: "dashboard", label: "الرئيسية", icon: LayoutDashboard },
-    { id: "salons", label: "الصالونات", icon: Store },
-    { id: "appointments", label: "المواعيد", icon: Calendar },
-    { id: "treasury", label: "الخزينة", icon: DollarSign },
-    { id: "staff", label: "فريق العمل", icon: Users },
-    { id: "settings", label: "الإعدادات", icon: Settings },
+    ...(!activeSalon ? [{ id: "salons", label: `الصالونات والمراكز (${salons.length})`, icon: Store }] : []),
+    ...(activeSalon ? [{ id: "services", label: "الخدمات والأسعار", icon: Scissors }] : []),
+    { id: "appointments", label: "المواعيد والحجوزات", icon: Calendar },
+    { id: "treasury", label: "الخزينة والحسابات", icon: DollarSign },
+    { id: "staff", label: activeSalon ? "طاقم المركز (PIN)" : "الحسابات والطاقم", icon: Users },
+    { id: "settings", label: "الإعدادات وتغيير الباسوورد", icon: Settings },
   ];
 
   // ───── LOGIN SCREEN ─────
@@ -220,25 +482,24 @@ export default function AdminPage() {
     return (
       <div className="min-h-screen bg-gradient-to-br from-teal-50 via-white to-cyan-50 flex flex-col items-center justify-center p-4" dir="rtl">
         <div className="w-full max-w-sm">
-          {/* Logo */}
-          <div className="text-center mb-8">
-            <div className="w-20 h-24 mirror-shimmer rounded-t-full rounded-b-2xl flex items-center justify-center mx-auto mb-4 shadow-xl">
+          <div className="text-center mb-6">
+            <div className="w-20 h-24 mirror-shimmer rounded-t-full rounded-b-2xl flex items-center justify-center mx-auto mb-3 shadow-xl">
               <div className="w-14 h-18 bg-white/20 backdrop-blur rounded-t-full rounded-b-xl flex items-center justify-center">
                 <Scissors size={28} className="text-white" />
               </div>
             </div>
             <h1 className="text-3xl font-black text-gray-900">مراية</h1>
-            <p className="text-teal-600 font-bold text-sm">لوحة إدارة الصالونات</p>
+            <p className="text-teal-700 font-bold text-sm">بوابة إدارة المايسترو ومراكز التجميل</p>
           </div>
 
           <div className="bg-white rounded-3xl shadow-xl border border-gray-100 p-6">
-            <h2 className="font-black text-gray-900 text-lg mb-5 text-center">تسجيل الدخول</h2>
+            <h2 className="font-black text-gray-900 text-lg mb-5 text-center">تسجيل دخول الإدارة</h2>
             <form onSubmit={handleLogin} className="space-y-4" autoComplete="off">
               <input type="text" name="fake_username" className="hidden" autoComplete="username" />
               <input type="password" name="fake_password" className="hidden" autoComplete="password" />
 
               <div>
-                <label className="block text-gray-700 font-semibold text-xs mb-1.5">اسم المستخدم</label>
+                <label className="block text-gray-700 font-semibold text-xs mb-1.5">اسم المستخدم (أو معرف المركز)</label>
                 <input
                   type="text"
                   value={loginForm.username}
@@ -310,7 +571,7 @@ export default function AdminPage() {
               </div>
               <Link href="/" className="inline-flex items-center gap-1.5 text-gray-400 hover:text-gray-600 text-xs font-medium transition">
                 <ChevronLeft size={12} />
-                العودة للموقع
+                العودة للمنصة والدليل العام
               </Link>
             </div>
           </div>
@@ -319,46 +580,86 @@ export default function AdminPage() {
     );
   }
 
-  // ───── ADMIN DASHBOARD ─────
   const todayAppts = appointments.filter((a) => a.date === new Date().toISOString().split("T")[0]);
   const pendingAppts = appointments.filter((a) => a.status === "PENDING");
-  const doneAppts = appointments.filter((a) => a.status === "DONE");
+  const canManageUsers = currentUser.role === "OWNER" || currentUser.role === "SALON_ADMIN";
+
+  const filteredSalons = salons.filter((s) => {
+    const cityStr = `${s.city || ""} ${s.address || ""}`;
+    const areaOk = salonAreaFilter === "ALL" || cityStr.includes(salonAreaFilter);
+    const statusOk =
+      salonStatusFilter === "ALL" ||
+      (salonStatusFilter === "ACTIVE" && s.isActive) ||
+      (salonStatusFilter === "INACTIVE" && !s.isActive);
+    const q = salonSearch.trim().toLowerCase();
+    const textOk =
+      !q ||
+      (s.nameAr || "").toLowerCase().includes(q) ||
+      s.name.toLowerCase().includes(q) ||
+      s.slug.toLowerCase().includes(q) ||
+      cityStr.toLowerCase().includes(q) ||
+      (s.phone || "").includes(q);
+    return areaOk && statusOk && textOk;
+  });
 
   return (
     <div className="min-h-screen bg-gray-50 flex" dir="rtl">
-      {/* ── SIDEBAR ── */}
       {sidebarOpen && <div className="fixed inset-0 bg-black/40 z-20 md:hidden" onClick={() => setSidebarOpen(false)} />}
+
       <aside className={`fixed top-0 right-0 h-full w-64 bg-white border-l border-gray-100 shadow-xl z-30 flex flex-col transition-transform duration-300 ${sidebarOpen ? "translate-x-0" : "translate-x-full"} md:translate-x-0 md:static md:shadow-none md:z-auto`}>
         <div className="p-5 border-b border-gray-100">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-12 mirror-shimmer rounded-t-full rounded-b-xl flex items-center justify-center">
+            <div className="w-10 h-12 mirror-shimmer rounded-t-full rounded-b-xl flex items-center justify-center shrink-0">
               <Scissors size={16} className="text-white" />
             </div>
-            <div>
-              <div className="font-black text-gray-900 text-sm">مراية | Meraya</div>
-              <div className="text-xs text-gray-400">لوحة الإدارة</div>
+            <div className="min-w-0">
+              <div className="font-black text-gray-900 text-sm truncate">
+                {activeSalon ? (activeSalon.nameAr || activeSalon.name) : "مراية | Meraya"}
+              </div>
+              <div className="text-xs text-teal-600 font-bold truncate">
+                {activeSalon ? "لوحة إدارة المركز" : "برج تحكم المايسترو 👑"}
+              </div>
             </div>
           </div>
         </div>
 
         {/* User pill */}
-        <div className="mx-3 mt-3 bg-teal-50 rounded-2xl p-3 flex items-center gap-2">
-          <div className="w-8 h-8 rounded-xl bg-teal-600 text-white flex items-center justify-center font-black text-sm">
-            {currentUser.name.charAt(0)}
+        <div className="mx-3 mt-3 bg-teal-50 rounded-2xl p-3 flex items-center gap-2.5">
+          <div className="w-9 h-9 rounded-xl bg-teal-600 text-white flex items-center justify-center font-black text-sm overflow-hidden shrink-0">
+            {currentUser.avatarUrl ? (
+              <img src={currentUser.avatarUrl} alt="" className="w-full h-full object-cover" />
+            ) : (
+              currentUser.name.charAt(0)
+            )}
           </div>
           <div className="min-w-0">
             <div className="font-bold text-gray-900 text-xs truncate">{currentUser.name}</div>
-            <div className="text-[10px] text-teal-600 font-medium">{currentUser.role === "OWNER" ? "👑 المالك" : "مدير النظام"}</div>
+            <div className="text-[10px] text-teal-700 font-bold truncate">
+              {currentUser.role === "OWNER" ? "👑 المالك (المايسترو)" : currentUser.title || "إدارة المركز"}
+            </div>
           </div>
         </div>
 
-        {/* Nav items */}
+        {isOwner && managedSalon && (
+          <div className="mx-3 mt-2">
+            <button
+              type="button"
+              onClick={() => { setManagedSalon(null); setActiveTab("salons"); }}
+              className="w-full py-2 px-3 rounded-xl bg-amber-50 hover:bg-amber-100 border border-amber-200 text-amber-800 text-xs font-black transition cursor-pointer"
+            >
+              ↩ العودة لكل المراكز (المايسترو)
+            </button>
+          </div>
+        )}
+
         <nav className="flex-1 p-3 space-y-1 mt-2">
           {tabs.map((tab) => (
             <button
               key={tab.id}
               onClick={() => { setActiveTab(tab.id); setSidebarOpen(false); }}
-              className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-2xl text-sm font-bold transition-all ${activeTab === tab.id ? "bg-teal-600 text-white shadow-md shadow-teal-200" : "text-gray-600 hover:bg-gray-100"}`}
+              className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-2xl text-xs sm:text-sm font-bold transition-all cursor-pointer ${
+                activeTab === tab.id ? "bg-teal-600 text-white shadow-md shadow-teal-200" : "text-gray-600 hover:bg-gray-100"
+              }`}
             >
               <tab.icon size={16} />
               <span>{tab.label}</span>
@@ -366,9 +667,8 @@ export default function AdminPage() {
           ))}
         </nav>
 
-        {/* Logout */}
         <div className="p-3 border-t border-gray-100">
-          <button onClick={handleLogout} className="w-full flex items-center gap-2 px-3 py-2.5 rounded-2xl text-sm font-bold text-red-500 hover:bg-red-50 transition">
+          <button onClick={handleLogout} className="w-full flex items-center gap-2 px-3 py-2.5 rounded-2xl text-sm font-bold text-red-500 hover:bg-red-50 transition cursor-pointer">
             <LogOut size={16} />
             <span>تسجيل الخروج</span>
           </button>
@@ -378,30 +678,48 @@ export default function AdminPage() {
         </div>
       </aside>
 
-      {/* ── MAIN CONTENT ── */}
       <div className="flex-1 flex flex-col min-w-0">
-        {/* Top bar */}
-        <header className="bg-white border-b border-gray-100 h-14 flex items-center justify-between px-4 sticky top-0 z-10">
-          <button onClick={() => setSidebarOpen(true)} className="md:hidden p-2 rounded-xl hover:bg-gray-100 transition">
-            <Menu size={20} className="text-gray-600" />
-          </button>
-          <h1 className="font-black text-gray-900 text-sm">
-            {tabs.find(t => t.id === activeTab)?.label}
-          </h1>
+        <header className="bg-white border-b border-gray-100 py-2.5 flex flex-wrap items-center justify-between gap-2 px-4 sticky top-0 z-10">
           <div className="flex items-center gap-2">
-            <Link href="/" target="_blank" className="text-xs text-gray-500 hover:text-teal-600 font-bold transition hidden sm:block">
+            <button onClick={() => setSidebarOpen(true)} className="md:hidden p-2 rounded-xl hover:bg-gray-100 transition">
+              <Menu size={20} className="text-gray-600" />
+            </button>
+            <h1 className="font-black text-gray-900 text-sm">
+              {tabs.find((t) => t.id === activeTab)?.label || "لوحة الإدارة"}
+            </h1>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-2">
+            {activeSalon && (
+              <button
+                type="button"
+                onClick={() => openStaffKioskForSalon(activeSalon.slug)}
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-xs font-black shadow-sm transition cursor-pointer"
+              >
+                <KeyRound size={13} />
+                <span>فتح شاشة دخول الطاقم (PIN)</span>
+              </button>
+            )}
+            <Link href="/" target="_blank" className="text-xs px-3 py-1.5 rounded-xl bg-gray-100 hover:bg-gray-200 text-gray-700 font-bold transition">
               عرض المنصة ↗
             </Link>
-            <a href="/printable-card-3qr.html" target="_blank" rel="noopener noreferrer" className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-amber-50 text-amber-800 text-xs font-bold hover:bg-amber-100 transition border border-amber-200">
-              🖨️ كارت 3-QR
+            <a href="/printable-card-3qr.html" target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-amber-50 text-amber-800 text-xs font-bold hover:bg-amber-100 transition border border-amber-200">
+              كارت 3-QR
             </a>
-            <a href="/api/desktop-installer?target=admin" download className="hidden sm:flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-teal-50 text-teal-700 text-xs font-bold hover:bg-teal-100 transition border border-teal-200">
-              💻 تثبيت للديسكتوب
+            <a href="/api/desktop-installer?target=admin" download className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-teal-50 text-teal-700 text-xs font-bold hover:bg-teal-100 transition border border-teal-200">
+              تثبيت للديسكتوب
             </a>
           </div>
         </header>
 
         <main className="flex-1 p-4 overflow-auto">
+          {toastMsg && (
+            <div className="max-w-5xl mb-4 bg-emerald-50 border-2 border-emerald-200 text-emerald-800 rounded-2xl px-4 py-3 text-xs font-black flex items-center justify-between">
+              <span>{toastMsg}</span>
+              <button onClick={() => setToastMsg("")}><X size={14} /></button>
+            </div>
+          )}
+
           {loading && (
             <div className="flex items-center justify-center py-20">
               <div className="w-10 h-10 border-4 border-teal-200 border-t-teal-600 rounded-full animate-spin" />
@@ -410,14 +728,15 @@ export default function AdminPage() {
 
           {/* ── DASHBOARD TAB ── */}
           {!loading && activeTab === "dashboard" && (
-            <div className="space-y-5 max-w-4xl fade-in">
-              {/* KPI Cards */}
+            <div className="space-y-5 max-w-5xl fade-in">
               <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
                 {[
-                  { label: "صالونات نشطة", value: salons.filter(s => s.isActive).length, icon: Store, color: "bg-teal-50 text-teal-600" },
+                  activeSalon
+                    ? { label: "الخدمات المتاحة", value: services.length, icon: Scissors, color: "bg-teal-50 text-teal-600" }
+                    : { label: "مراكز نشطة / الكل", value: `${salons.filter((s) => s.isActive).length} / ${salons.length}`, icon: Store, color: "bg-teal-50 text-teal-600" },
                   { label: "مواعيد اليوم", value: todayAppts.length, icon: Calendar, color: "bg-blue-50 text-blue-600" },
                   { label: "قيد الانتظار", value: pendingAppts.length, icon: Clock, color: "bg-amber-50 text-amber-600" },
-                  { label: "رصيد الخزينة", value: `${treasury.balance?.toFixed(0)} ج`, icon: DollarSign, color: "bg-green-50 text-green-600" },
+                  { label: "رصيد الخزينة", value: `${(treasury.balance || 0).toFixed(0)} ج`, icon: DollarSign, color: "bg-green-50 text-green-600" },
                 ].map((kpi, i) => (
                   <div key={i} className="bg-white rounded-3xl p-5 shadow-sm border border-gray-100">
                     <div className={`w-10 h-10 rounded-2xl ${kpi.color} flex items-center justify-center mb-3`}>
@@ -429,17 +748,40 @@ export default function AdminPage() {
                 ))}
               </div>
 
-              {/* Recent appointments */}
+              {activeSalon && (
+                <div className="bg-gradient-to-r from-slate-900 via-teal-950 to-slate-900 rounded-3xl p-5 text-white flex flex-wrap items-center justify-between gap-4 shadow-lg">
+                  <div>
+                    <div className="font-black text-base mb-1">👥 شاشة دخول الطاقم السريعة بالأفاتار والـ PIN</div>
+                    <p className="text-xs text-teal-100">
+                      افتح هذه الشاشة على جهاز الاستقبال أو التابلت ليدخل كل موظف بصورته وكود الـ PIN فقط بدون باسوورد.
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => openStaffKioskForSalon(activeSalon.slug)}
+                    className="px-4 py-2.5 rounded-2xl bg-amber-400 hover:bg-amber-300 text-slate-950 text-xs font-black inline-flex items-center gap-2 cursor-pointer"
+                  >
+                    <KeyRound size={15} />
+                    <span>تشغيل شاشة دخول الطاقم الآن</span>
+                  </button>
+                </div>
+              )}
+
               <div className="bg-white rounded-3xl shadow-sm border border-gray-100 overflow-hidden">
                 <div className="flex items-center justify-between p-5 border-b border-gray-50">
-                  <h3 className="font-black text-gray-900">أحدث المواعيد</h3>
-                  <button onClick={() => setActiveTab("appointments")} className="text-teal-600 text-xs font-bold">عرض الكل</button>
+                  <h3 className="font-black text-gray-900">أحدث المواعيد والحجوزات</h3>
+                  <button onClick={() => setActiveTab("appointments")} className="text-teal-600 text-xs font-bold cursor-pointer">عرض الكل</button>
                 </div>
                 <div className="divide-y divide-gray-50">
-                  {appointments.slice(0, 5).map((apt) => (
+                  {appointments.slice(0, 6).map((apt) => (
                     <div key={apt.id} className="flex items-center justify-between p-4">
                       <div>
-                        <div className="font-bold text-gray-900 text-sm">{apt.customerName}</div>
+                        <div className="font-bold text-gray-900 text-sm">
+                          {apt.customerName}
+                          {!activeSalon && apt.salon && (
+                            <span className="text-xs text-teal-700 mr-2">({apt.salon.nameAr || apt.salon.name})</span>
+                          )}
+                        </div>
                         <div className="text-xs text-gray-400">{apt.date} • {apt.timeSlot}</div>
                       </div>
                       <div className="flex items-center gap-2">
@@ -455,78 +797,224 @@ export default function AdminPage() {
                   )}
                 </div>
               </div>
-
-              {/* PWA install card */}
-              <div className="bg-gradient-to-br from-teal-600 to-teal-500 rounded-3xl p-5 text-white">
-                <div className="font-black text-lg mb-1">تثبيت تطبيق مراية 📱💻</div>
-                <p className="text-teal-100 text-sm mb-4">ثبت التطبيق على جوالك أو جهاز الكمبيوتر للوصول السريع</p>
-                <div className="flex flex-wrap gap-3">
-                  <a href="/api/desktop-installer?target=app" download className="bg-white/20 hover:bg-white/30 text-white font-bold text-xs px-4 py-2 rounded-xl backdrop-blur transition">
-                    💻 مثبت الديسكتوب (Windows)
-                  </a>
-                  <a href="/api/desktop-installer?target=admin" download className="bg-white/20 hover:bg-white/30 text-white font-bold text-xs px-4 py-2 rounded-xl backdrop-blur transition">
-                    🔐 مثبت لوحة الإدارة
-                  </a>
-                </div>
-              </div>
             </div>
           )}
 
-          {/* ── SALONS TAB ── */}
-          {!loading && activeTab === "salons" && (
-            <div className="max-w-4xl fade-in">
-              <div className="flex items-center justify-between mb-5">
-                <h2 className="font-black text-gray-900">إدارة الصالونات ({salons.length})</h2>
-                <button onClick={() => { setEditingSalon(null); setSalonForm({ name: "", nameAr: "", slug: "", gender: "BOTH", description: "", phone: "", whatsapp: "", address: "", city: "", openTime: "09:00", closeTime: "22:00", workDays: "sat,sun,mon,tue,wed,thu", logoUrl: "", coverUrl: "" }); setSalonModal(true); }}
-                  className="btn-teal flex items-center gap-2 px-4 py-2 text-sm">
+          {/* ── MAESTRO SALONS MANAGEMENT TAB ── */}
+          {!loading && activeTab === "salons" && !activeSalon && (
+            <div className="max-w-5xl fade-in space-y-4">
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <div>
+                  <h2 className="font-black text-gray-900 text-lg">
+                    إدارة الصالونات ومراكز التجميل ({filteredSalons.length} / {salons.length})
+                  </h2>
+                  <p className="text-xs text-gray-500">فعّل أو عطّل أي مركز بضغطة واحدة، أو اعرض بيانات الدخول الموحدة وادخل لوحته</p>
+                </div>
+                <button
+                  onClick={() => {
+                    setEditingSalon(null);
+                    setSalonForm({
+                      name: "", nameAr: "", slug: "", gender: "WOMENS", subCategory: "صالون شعر وتجميل",
+                      description: "", phone: "", whatsapp: "", address: "", city: "الشيخ زايد",
+                      openTime: "10:00", closeTime: "22:00", workDays: "sat,sun,mon,tue,wed,thu,fri",
+                      logoUrl: "", coverUrl: "",
+                    });
+                    setSalonModal(true);
+                  }}
+                  className="btn-teal flex items-center gap-2 px-4 py-2.5 text-xs font-black"
+                >
                   <Plus size={16} />
-                  <span>صالون جديد</span>
+                  <span>إضافة مركز جديد + حساباته</span>
                 </button>
               </div>
 
+              {/* Search & Filter */}
+              <div className="bg-white rounded-3xl p-4 border border-gray-100 shadow-sm space-y-3">
+                <div className="relative">
+                  <Search size={16} className="absolute right-3.5 top-1/2 -translate-y-1/2 text-gray-400" />
+                  <input
+                    type="text"
+                    value={salonSearch}
+                    onChange={(e) => setSalonSearch(e.target.value)}
+                    placeholder="بحث باسم المركز أو اليوزر أو المنطقة أو التليفون..."
+                    className="inp pr-10"
+                  />
+                </div>
+                <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-bold">
+                  <div className="flex flex-wrap gap-1.5">
+                    {["ALL", "الشيخ زايد", "6 أكتوبر", "القاهرة"].map((area) => (
+                      <button
+                        key={area}
+                        type="button"
+                        onClick={() => setSalonAreaFilter(area)}
+                        className={`px-3 py-1.5 rounded-xl border cursor-pointer ${
+                          salonAreaFilter === area ? "bg-teal-600 text-white border-teal-600" : "bg-gray-50 text-gray-600 border-gray-200"
+                        }`}
+                      >
+                        {area === "ALL" ? "كل المناطق" : area}
+                      </button>
+                    ))}
+                  </div>
+                  <div className="flex flex-wrap gap-1.5">
+                    {[
+                      { id: "ALL", label: "الكل" },
+                      { id: "ACTIVE", label: "✅ نشط" },
+                      { id: "INACTIVE", label: "⛔ معطّل" },
+                    ].map((st) => (
+                      <button
+                        key={st.id}
+                        type="button"
+                        onClick={() => setSalonStatusFilter(st.id)}
+                        className={`px-3 py-1.5 rounded-xl border cursor-pointer ${
+                          salonStatusFilter === st.id ? "bg-gray-900 text-white border-gray-900" : "bg-gray-50 text-gray-600 border-gray-200"
+                        }`}
+                      >
+                        {st.label}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              </div>
+
               <div className="space-y-3">
-                {salons.map((salon) => (
-                  <div key={salon.id} className="bg-white rounded-3xl shadow-sm border border-gray-100 p-4 flex items-center gap-4">
-                    <div className="w-14 h-14 rounded-2xl overflow-hidden bg-gradient-to-br from-teal-100 to-teal-50 flex-shrink-0">
-                      {salon.logoUrl ? (
-                        <img src={salon.logoUrl} alt={salon.name} className="w-full h-full object-cover" />
-                      ) : (
-                        <div className="w-full h-full flex items-center justify-center">
-                          <Scissors size={22} className="text-teal-300" />
+                {filteredSalons.map((salon) => (
+                  <div
+                    key={salon.id}
+                    className={`bg-white rounded-3xl shadow-sm border p-4 flex flex-wrap items-center justify-between gap-4 ${
+                      salon.isActive ? "border-gray-100" : "border-rose-200 bg-rose-50/20"
+                    }`}
+                  >
+                    <div className="flex items-center gap-3.5 min-w-[240px] flex-1">
+                      <div className="w-14 h-14 rounded-2xl overflow-hidden bg-gradient-to-br from-teal-100 to-teal-50 flex-shrink-0 flex items-center justify-center">
+                        {salon.logoUrl ? (
+                          <img src={salon.logoUrl} alt={salon.name} className="w-full h-full object-cover" />
+                        ) : salon.gender === "WOMENS" ? (
+                          <Sparkles size={22} className="text-rose-500" />
+                        ) : (
+                          <Scissors size={22} className="text-teal-600" />
+                        )}
+                      </div>
+                      <div className="min-w-0">
+                        <div className="font-black text-gray-900 text-sm truncate">{salon.nameAr || salon.name}</div>
+                        <div className="text-xs text-gray-400 mt-0.5 truncate">
+                          {salon.city || "—"} • {salon.address || "—"}
                         </div>
-                      )}
-                    </div>
-                    <div className="flex-1 min-w-0">
-                      <div className="font-black text-gray-900 text-sm">{salon.nameAr || salon.name}</div>
-                      <div className="text-xs text-gray-400 mt-0.5">{salon.address || "—"}</div>
-                      <div className="flex items-center gap-2 mt-1.5">
-                        <span className={`badge text-[10px] ${salon.gender === "WOMENS" ? "bg-rose-50 text-rose-600" : salon.gender === "MENS" ? "bg-teal-50 text-teal-600" : "bg-gray-50 text-gray-500"}`}>
-                          {salon.gender === "WOMENS" ? "حريمي" : salon.gender === "MENS" ? "رجالي" : "الاثنين"}
-                        </span>
-                        <span className={`badge text-[10px] ${salon.isActive ? "bg-green-50 text-green-600" : "bg-red-50 text-red-500"}`}>
-                          {salon.isActive ? "نشط" : "موقوف"}
-                        </span>
-                        <span className="flex items-center gap-1 text-[10px] text-amber-600">
-                          <Star size={9} fill="currentColor" /> {salon.rating.toFixed(1)}
-                        </span>
+                        <div className="flex flex-wrap items-center gap-1.5 mt-1.5">
+                          <span className={`badge text-[10px] ${salon.gender === "WOMENS" ? "bg-rose-50 text-rose-600" : "bg-teal-50 text-teal-600"}`}>
+                            {salon.gender === "WOMENS" ? "حريمي وتجميل" : "رجالي VIP"}
+                          </span>
+                          <span className={`badge text-[10px] ${salon.isActive ? "bg-green-50 text-green-700" : "bg-red-100 text-red-700"}`}>
+                            {salon.isActive ? "مفعّل بالمنصة" : "معطّل من المايسترو"}
+                          </span>
+                          <span className="text-[10px] font-mono bg-gray-100 text-gray-600 px-2 py-0.5 rounded">
+                            @{salon.slug}
+                          </span>
+                        </div>
                       </div>
                     </div>
-                    <div className="flex items-center gap-2 flex-shrink-0">
-                      <button onClick={() => { setEditingSalon(salon); setSalonForm(salon); setSalonModal(true); }} className="p-2 rounded-xl bg-blue-50 text-blue-600 hover:bg-blue-100 transition">
+
+                    <div className="flex flex-wrap items-center gap-1.5">
+                      <button
+                        type="button"
+                        onClick={() => toggleSalonActive(salon)}
+                        className={`px-3 py-2 rounded-xl text-xs font-black inline-flex items-center gap-1 cursor-pointer transition ${
+                          salon.isActive
+                            ? "bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200"
+                            : "bg-emerald-600 hover:bg-emerald-700 text-white"
+                        }`}
+                      >
+                        <Power size={13} />
+                        <span>{salon.isActive ? "تعطيل" : "تفعيل"}</span>
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setCredSalon(salon)}
+                        className="px-3 py-2 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 text-xs font-black inline-flex items-center gap-1 cursor-pointer"
+                        title="عرض بيانات الدخول وشاشة الطاقم"
+                      >
+                        <KeyRound size={13} />
+                        <span>بيانات الدخول</span>
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => { setManagedSalon(salon); setActiveTab("dashboard"); }}
+                        className="px-3 py-2 rounded-xl bg-slate-900 hover:bg-teal-700 text-white text-xs font-black inline-flex items-center gap-1 cursor-pointer"
+                      >
+                        <ExternalLink size={12} />
+                        <span>إدارة المركز</span>
+                      </button>
+                      <button onClick={() => { setEditingSalon(salon); setSalonForm(salon); setSalonModal(true); }} className="p-2 rounded-xl bg-blue-50 text-blue-600 hover:bg-blue-100 transition cursor-pointer">
                         <Edit size={14} />
                       </button>
-                      <button onClick={() => deleteSalon(salon.id)} className="p-2 rounded-xl bg-red-50 text-red-500 hover:bg-red-100 transition">
+                      <button onClick={() => deleteSalon(salon.id)} className="p-2 rounded-xl bg-red-50 text-red-500 hover:bg-red-100 transition cursor-pointer">
                         <Trash2 size={14} />
                       </button>
                     </div>
                   </div>
                 ))}
-                {salons.length === 0 && (
-                  <div className="text-center py-16 text-gray-300">
-                    <Store size={48} className="mx-auto mb-3" />
-                    <p className="font-semibold">لا توجد صالونات مضافة بعد</p>
+              </div>
+            </div>
+          )}
+
+          {/* ── SERVICES TAB (SALON LEVEL) ── */}
+          {!loading && activeTab === "services" && activeSalon && (
+            <div className="max-w-4xl fade-in space-y-4">
+              <div className="flex items-center justify-between">
+                <h2 className="font-black text-gray-900">خدمات وأسعار المركز ({services.length})</h2>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setEditingService(null);
+                    setServiceForm({
+                      nameAr: "", name: "", price: "", discountPrice: "", duration: "45",
+                      gender: activeSalon.gender === "MENS" ? "MENS" : "WOMENS", description: "",
+                    });
+                    setServiceModal(true);
+                  }}
+                  className="btn-teal flex items-center gap-2 px-4 py-2 text-xs font-black"
+                >
+                  <Plus size={15} />
+                  <span>خدمة جديدة</span>
+                </button>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                {services.map((svc) => (
+                  <div key={svc.id} className="bg-white rounded-3xl border border-gray-100 p-4 flex items-center justify-between gap-3 shadow-sm">
+                    <div>
+                      <div className="font-black text-sm text-gray-900">{svc.nameAr || svc.name}</div>
+                      <div className="text-xs text-gray-500 mt-0.5">{svc.duration} دقيقة • {svc.price} ج.م</div>
+                    </div>
+                    <div className="flex items-center gap-1.5">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setEditingService(svc);
+                          setServiceForm({
+                            nameAr: svc.nameAr || svc.name,
+                            name: svc.name,
+                            price: String(svc.price),
+                            discountPrice: svc.discountPrice ? String(svc.discountPrice) : "",
+                            duration: String(svc.duration),
+                            gender: svc.gender,
+                            description: svc.description || "",
+                          });
+                          setServiceModal(true);
+                        }}
+                        className="p-2 rounded-xl bg-blue-50 text-blue-600 cursor-pointer"
+                      >
+                        <Edit size={14} />
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => handleDeleteService(svc.id)}
+                        className="p-2 rounded-xl bg-red-50 text-red-500 cursor-pointer"
+                      >
+                        <Trash2 size={14} />
+                      </button>
+                    </div>
                   </div>
-                )}
+                ))}
               </div>
             </div>
           )}
@@ -540,7 +1028,12 @@ export default function AdminPage() {
                   <div key={apt.id} className="bg-white rounded-3xl shadow-sm border border-gray-100 p-4">
                     <div className="flex items-start justify-between mb-3">
                       <div>
-                        <div className="font-black text-gray-900 text-sm">{apt.customerName}</div>
+                        <div className="font-black text-gray-900 text-sm">
+                          {apt.customerName}
+                          {!activeSalon && apt.salon && (
+                            <span className="text-xs text-teal-700 mr-2">({apt.salon.nameAr || apt.salon.name})</span>
+                          )}
+                        </div>
                         <div className="text-xs text-gray-400 mt-0.5">{apt.customerPhone}</div>
                         <div className="text-xs text-gray-400">{apt.date} • {apt.timeSlot}</div>
                       </div>
@@ -556,25 +1049,21 @@ export default function AdminPage() {
                       {apt.status !== "DONE" && apt.status !== "CANCELLED" && (
                         <>
                           {apt.status === "PENDING" && (
-                            <button onClick={() => handleUpdateAppointment(apt.id, { status: "CONFIRMED" })}
-                              className="text-xs px-3 py-1 rounded-xl bg-blue-50 text-blue-600 font-bold hover:bg-blue-100 transition">
+                            <button onClick={() => handleUpdateAppointment(apt.id, { status: "CONFIRMED" })} className="text-xs px-3 py-1 rounded-xl bg-blue-50 text-blue-600 font-bold hover:bg-blue-100 transition cursor-pointer">
                               تأكيد
                             </button>
                           )}
                           {apt.status === "CONFIRMED" && (
-                            <button onClick={() => handleUpdateAppointment(apt.id, { status: "IN_PROGRESS" })}
-                              className="text-xs px-3 py-1 rounded-xl bg-purple-50 text-purple-600 font-bold hover:bg-purple-100 transition">
+                            <button onClick={() => handleUpdateAppointment(apt.id, { status: "IN_PROGRESS" })} className="text-xs px-3 py-1 rounded-xl bg-purple-50 text-purple-600 font-bold hover:bg-purple-100 transition cursor-pointer">
                               بدأ
                             </button>
                           )}
                           {apt.status === "IN_PROGRESS" && (
-                            <button onClick={() => handleUpdateAppointment(apt.id, { status: "DONE", paymentStatus: "PAID", paymentMethod: "CASH" })}
-                              className="text-xs px-3 py-1 rounded-xl bg-green-50 text-green-600 font-bold hover:bg-green-100 transition">
+                            <button onClick={() => handleUpdateAppointment(apt.id, { status: "DONE", paymentStatus: "PAID", paymentMethod: "CASH" })} className="text-xs px-3 py-1 rounded-xl bg-green-50 text-green-600 font-bold hover:bg-green-100 transition cursor-pointer">
                               ✓ إنهاء وتحصيل
                             </button>
                           )}
-                          <button onClick={() => handleUpdateAppointment(apt.id, { status: "CANCELLED" })}
-                            className="text-xs px-3 py-1 rounded-xl bg-red-50 text-red-500 font-bold hover:bg-red-100 transition">
+                          <button onClick={() => handleUpdateAppointment(apt.id, { status: "CANCELLED" })} className="text-xs px-3 py-1 rounded-xl bg-red-50 text-red-500 font-bold hover:bg-red-100 transition cursor-pointer">
                             إلغاء
                           </button>
                         </>
@@ -595,19 +1084,18 @@ export default function AdminPage() {
           {/* ── TREASURY TAB ── */}
           {!loading && activeTab === "treasury" && (
             <div className="max-w-4xl fade-in space-y-5">
-              {/* Summary */}
               <div className="grid grid-cols-3 gap-4">
                 <div className="bg-green-50 rounded-3xl p-5 border border-green-100">
                   <div className="text-xs text-green-600 font-bold mb-1">إجمالي الوارد</div>
-                  <div className="font-black text-2xl text-green-700">{treasury.totalIn?.toFixed(2)} ج</div>
+                  <div className="font-black text-2xl text-green-700">{(treasury.totalIn || 0).toFixed(2)} ج</div>
                 </div>
                 <div className="bg-red-50 rounded-3xl p-5 border border-red-100">
                   <div className="text-xs text-red-500 font-bold mb-1">إجمالي الصادر</div>
-                  <div className="font-black text-2xl text-red-600">{treasury.totalOut?.toFixed(2)} ج</div>
+                  <div className="font-black text-2xl text-red-600">{(treasury.totalOut || 0).toFixed(2)} ج</div>
                 </div>
                 <div className="bg-teal-50 rounded-3xl p-5 border border-teal-100">
                   <div className="text-xs text-teal-600 font-bold mb-1">الرصيد الحالي</div>
-                  <div className="font-black text-2xl text-teal-700">{treasury.balance?.toFixed(2)} ج</div>
+                  <div className="font-black text-2xl text-teal-700">{(treasury.balance || 0).toFixed(2)} ج</div>
                 </div>
               </div>
 
@@ -644,61 +1132,178 @@ export default function AdminPage() {
             </div>
           )}
 
-          {/* ── STAFF TAB ── */}
+          {/* ── STAFF & KIOSK ACCOUNTS TAB ── */}
           {!loading && activeTab === "staff" && (
-            <div className="max-w-4xl fade-in">
-              <h2 className="font-black text-gray-900 mb-5">فريق العمل والمستخدمين</h2>
-              <div className="bg-white rounded-3xl shadow-sm border border-gray-100 overflow-hidden mb-5">
-                <div className="flex items-center justify-between p-4 border-b border-gray-50">
-                  <h3 className="font-black text-gray-900 text-sm">حسابات الإدارة ({users.length})</h3>
-                  {currentUser.role === "OWNER" && (
-                    <button onClick={() => { setUserForm({ username: "", password: "", pinCode: "", name: "", role: "ADMIN" }); setUserModal(true); }}
-                      className="btn-teal flex items-center gap-2 px-3 py-1.5 text-xs">
-                      <Plus size={12} />
-                      <span>حساب جديد</span>
+            <div className="max-w-4xl fade-in space-y-4">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <h2 className="font-black text-gray-900">
+                    {activeSalon ? `فريق عمل ${activeSalon.nameAr || activeSalon.name}` : "حسابات المنصة والصالونات"} ({users.length})
+                  </h2>
+                  <p className="text-xs text-gray-500">لكل موظف أفاتار وكود PIN للدخول من شاشة الطاقم الخاصة بالمركز</p>
+                </div>
+                <div className="flex items-center gap-2">
+                  {activeSalon && (
+                    <button
+                      type="button"
+                      onClick={() => openStaffKioskForSalon(activeSalon.slug)}
+                      className="px-3.5 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-xs font-black inline-flex items-center gap-1.5 cursor-pointer"
+                    >
+                      <KeyRound size={14} />
+                      <span>فتح شاشة دخول الطاقم</span>
+                    </button>
+                  )}
+                  {canManageUsers && (
+                    <button
+                      onClick={() => {
+                        setEditingUser(null);
+                        setUserForm({
+                          username: activeSalon ? `${activeSalon.slug}-staff-${users.length + 1}` : "",
+                          password: "123456789",
+                          pinCode: "111111",
+                          name: "",
+                          title: "أخصائي تجميل",
+                          role: activeSalon ? "STAFF" : "SALON_ADMIN",
+                          avatarUrl: AVATAR_PRESETS[(users.length + 1) % AVATAR_PRESETS.length],
+                        });
+                        setUserModal(true);
+                      }}
+                      className="btn-teal flex items-center gap-2 px-3.5 py-2 text-xs font-black"
+                    >
+                      <Plus size={14} />
+                      <span>إضافة موظف + PIN</span>
                     </button>
                   )}
                 </div>
-                <div className="divide-y divide-gray-50">
-                  {users.map((u) => (
-                    <div key={u.id} className="flex items-center justify-between p-4">
-                      <div className="flex items-center gap-3">
-                        <div className={`w-10 h-10 rounded-xl flex items-center justify-center font-black text-sm ${u.role === "OWNER" ? "bg-amber-100 text-amber-600" : "bg-teal-100 text-teal-600"}`}>
-                          {u.name.charAt(0)}
-                        </div>
-                        <div>
-                          <div className="font-bold text-gray-900 text-sm">{u.name}</div>
-                          <div className="text-xs text-gray-400">@{u.username} • {u.role === "OWNER" ? "👑 مالك" : "مدير"}</div>
+              </div>
+
+              <div className="bg-white rounded-3xl shadow-sm border border-gray-100 overflow-hidden divide-y divide-gray-50">
+                {users.slice(0, 120).map((u) => (
+                  <div key={u.id} className="flex flex-wrap items-center justify-between gap-3 p-4">
+                    <div className="flex items-center gap-3">
+                      <div className="w-11 h-11 rounded-2xl overflow-hidden bg-teal-100 flex items-center justify-center font-black text-sm border border-gray-200 shrink-0">
+                        {u.avatarUrl ? <img src={u.avatarUrl} alt="" className="w-full h-full object-cover" /> : u.name.charAt(0)}
+                      </div>
+                      <div>
+                        <div className="font-bold text-gray-900 text-sm">{u.name}</div>
+                        <div className="text-xs text-gray-400">
+                          @{u.username} • {u.title || u.role}
+                          {!activeSalon && u.salon && ` • ${u.salon.nameAr || u.salon.name}`}
                         </div>
                       </div>
-                      {currentUser.role === "OWNER" && u.role !== "OWNER" && (
-                        <button onClick={() => toggleUserActive(u.id, u.isActive, u.name)}
-                          className={`text-xs px-3 py-1.5 rounded-xl font-bold transition ${u.isActive ? "bg-red-50 text-red-500 hover:bg-red-100" : "bg-green-50 text-green-600 hover:bg-green-100"}`}>
-                          {u.isActive ? "تعطيل" : "تفعيل"}
-                        </button>
-                      )}
-                      {u.role === "OWNER" && <span className="badge bg-amber-50 text-amber-600 text-xs">المالك الرئيسي</span>}
                     </div>
-                  ))}
-                </div>
+
+                    <div className="flex items-center gap-2">
+                      {canManageUsers && u.role !== "OWNER" ? (
+                        <>
+                          <button
+                            onClick={() => {
+                              setEditingUser(u);
+                              setUserForm({
+                                username: u.username,
+                                password: "",
+                                pinCode: "",
+                                name: u.name,
+                                title: u.title || "",
+                                role: u.role,
+                                avatarUrl: u.avatarUrl || AVATAR_PRESETS[0],
+                              });
+                              setUserModal(true);
+                            }}
+                            className="px-3 py-1.5 rounded-xl bg-blue-50 text-blue-600 text-xs font-bold cursor-pointer"
+                          >
+                            تعديل / PIN
+                          </button>
+                          <button
+                            onClick={() => toggleUserActive(u.id, u.isActive, u.name)}
+                            className={`text-xs px-3 py-1.5 rounded-xl font-bold cursor-pointer transition ${
+                              u.isActive ? "bg-amber-50 text-amber-700 hover:bg-amber-100" : "bg-green-50 text-green-600 hover:bg-green-100"
+                            }`}
+                          >
+                            {u.isActive ? "تعطيل" : "تفعيل"}
+                          </button>
+                          <button
+                            onClick={() => deleteUserAccount(u.id, u.name)}
+                            className="p-1.5 rounded-xl bg-red-50 text-red-500 cursor-pointer"
+                          >
+                            <Trash2 size={14} />
+                          </button>
+                        </>
+                      ) : (
+                        <span className="badge bg-amber-50 text-amber-600 text-xs">👑 المالك الرئيسي</span>
+                      )}
+                    </div>
+                  </div>
+                ))}
               </div>
             </div>
           )}
 
-          {/* ── SETTINGS TAB ── */}
+          {/* ── SETTINGS & SECURITY UPDATE TAB ── */}
           {!loading && activeTab === "settings" && (
             <div className="max-w-2xl fade-in space-y-5">
-              <h2 className="font-black text-gray-900">إعدادات النظام</h2>
-              <div className="bg-white rounded-3xl shadow-sm border border-gray-100 p-5 space-y-4">
-                <h3 className="font-black text-gray-900 text-sm border-b border-gray-100 pb-3">الإعدادات العامة</h3>
-                <SettingField label="العنوان الرئيسي للصفحة" settingKey="hero_tagline" defaultValue="بعد الصالون، المراية أول ما تبص فيها" />
-                <SettingField label="عدد الصالونات (للعرض)" settingKey="stat_salons" defaultValue="50+" />
-                <SettingField label="عدد الحجوزات الشهرية (للعرض)" settingKey="stat_bookings" defaultValue="1000+" />
-                <SettingField label="متوسط التقييم (للعرض)" settingKey="stat_rating" defaultValue="4.9" />
-              </div>
+              <h2 className="font-black text-gray-900">إعدادات الحساب وتغيير كلمة المرور والـ PIN</h2>
+
+              {/* Personal Profile, Avatar, Password & PIN */}
+              <form onSubmit={handleSelfProfileSave} className="bg-white rounded-3xl shadow-sm border border-gray-100 p-5 space-y-4">
+                <h3 className="font-black text-gray-900 text-sm border-b border-gray-100 pb-3">
+                  حسابي الشخصي والأمان (@{currentUser.username})
+                </h3>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div>
+                    <label className="block text-xs font-bold text-gray-600 mb-1">الاسم الظاهر</label>
+                    <input className="inp" value={profileForm.name} onChange={(e) => setProfileForm({ ...profileForm, name: e.target.value })} required />
+                  </div>
+                  <div>
+                    <label className="block text-xs font-bold text-gray-600 mb-1">المسمى الوظيفي</label>
+                    <input className="inp" value={profileForm.title} onChange={(e) => setProfileForm({ ...profileForm, title: e.target.value })} />
+                  </div>
+                  <div>
+                    <label className="block text-xs font-bold text-gray-600 mb-1">كلمة مرور جديدة (اتركها فارغة بدون تغيير)</label>
+                    <input className="inp" type="text" placeholder="كلمة المرور الجديدة" value={profileForm.password} onChange={(e) => setProfileForm({ ...profileForm, password: e.target.value })} />
+                  </div>
+                  <div>
+                    <label className="block text-xs font-bold text-gray-600 mb-1">كود PIN جديد (4-6 أرقام)</label>
+                    <input className="inp" type="text" maxLength={8} placeholder="PIN جديد" value={profileForm.pinCode} onChange={(e) => setProfileForm({ ...profileForm, pinCode: e.target.value.replace(/\D/g, "") })} />
+                  </div>
+                </div>
+
+                <div>
+                  <label className="block text-xs font-bold text-gray-600 mb-2">اختر أفاتار أو ارفع صورتك</label>
+                  <div className="flex flex-wrap items-center gap-2 mb-3">
+                    {AVATAR_PRESETS.map((av, idx) => (
+                      <button
+                        key={idx}
+                        type="button"
+                        onClick={() => setProfileForm({ ...profileForm, avatarUrl: av })}
+                        className={`w-12 h-12 rounded-2xl overflow-hidden border-2 cursor-pointer transition ${
+                          profileForm.avatarUrl === av ? "border-teal-600 scale-105 shadow" : "border-gray-200"
+                        }`}
+                      >
+                        <img src={av} alt="" className="w-full h-full object-cover" />
+                      </button>
+                    ))}
+                  </div>
+                  <ImageUploader value={profileForm.avatarUrl} onChange={(url) => setProfileForm({ ...profileForm, avatarUrl: url })} />
+                </div>
+
+                <button type="submit" disabled={profileSaving} className="btn-teal px-6 py-3 text-xs font-black">
+                  {profileSaving ? "جاري الحفظ..." : "حفظ بيانات الحساب وكود الـ PIN ✓"}
+                </button>
+              </form>
+
+              {isOwner && !activeSalon && (
+                <div className="bg-white rounded-3xl shadow-sm border border-gray-100 p-5 space-y-4">
+                  <h3 className="font-black text-gray-900 text-sm border-b border-gray-100 pb-3">إعدادات اللاندينج بيدج العامة</h3>
+                  <SettingField label="العنوان الرئيسي للصفحة" settingKey="hero_tagline" defaultValue="بعد الصالون، المراية أول ما تبص فيها — تجربة صالون على أصابعك" />
+                  <SettingField label="عدد الصالونات (للعرض)" settingKey="stat_salons" defaultValue={`${salons.filter((s) => s.isActive).length}+ مركز`} />
+                  <SettingField label="عدد الحجوزات الشهرية (للعرض)" settingKey="stat_bookings" defaultValue="1,420+" />
+                  <SettingField label="متوسط التقييم (للعرض)" settingKey="stat_rating" defaultValue="4.96 ⭐" />
+                </div>
+              )}
 
               <div className="bg-gradient-to-br from-teal-600 to-teal-500 rounded-3xl p-5 text-white">
-                <div className="font-black text-sm mb-1">مراية | Meraya v1.0</div>
+                <div className="font-black text-sm mb-1">مراية | Meraya SaaS Platform</div>
                 <div className="text-teal-100 text-xs">تطوير شركة أوركا للحلول البرمجية (Orca Tech) 🐬 • 01018671000</div>
               </div>
             </div>
@@ -706,64 +1311,131 @@ export default function AdminPage() {
         </main>
       </div>
 
+      {/* ── CREDENTIALS MODAL (MAESTRO) ── */}
+      {credSalon && (
+        <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4" dir="rtl">
+          <div className="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl space-y-4">
+            <div className="flex items-center justify-between border-b border-gray-100 pb-3">
+              <h3 className="font-black text-gray-900 text-sm">🔑 بيانات الدخول الموحدة — {credSalon.nameAr || credSalon.name}</h3>
+              <button onClick={() => setCredSalon(null)} className="p-1.5 rounded-xl bg-gray-100 cursor-pointer"><X size={16} /></button>
+            </div>
+            <div className="space-y-3 text-xs">
+              <div className="p-3 rounded-2xl bg-teal-50 border border-teal-200 space-y-1">
+                <div className="font-black text-teal-900">1) دخول أدمن المركز الكامل (`/admin`):</div>
+                <div>اسم المستخدم: <strong className="font-mono">{credSalon.slug}</strong></div>
+                <div>كلمة المرور: <strong className="font-mono">123456789</strong></div>
+                <div>كود الأمان (PIN): <strong className="font-mono">157230</strong></div>
+              </div>
+              <div className="p-3 rounded-2xl bg-amber-50 border border-amber-200 space-y-1">
+                <div className="font-black text-amber-900">2) شاشة دخول الطاقم السريعة بالأفاتار والـ PIN:</div>
+                <div>الرابط المباشر: <strong className="font-mono" dir="ltr">/salon/{credSalon.slug}/staff</strong></div>
+                <div>PIN الاستقبال: <strong className="font-mono">111111</strong> • PIN الأخصائي: <strong className="font-mono">222222</strong></div>
+              </div>
+              <div className="flex gap-2">
+                <button
+                  type="button"
+                  onClick={() => openStaffKioskForSalon(credSalon.slug)}
+                  className="flex-1 py-2.5 rounded-xl bg-slate-900 text-white font-black cursor-pointer"
+                >
+                  فتح شاشة الطاقم الآن ↗
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    navigator.clipboard?.writeText(
+                      `${credSalon.nameAr || credSalon.name}\nرابط الإدارة: ${window.location.origin}/admin\nاليوزر: ${credSalon.slug}\nالباسوورد: 123456789\nPIN الأدمن: 157230\nرابط شاشة الطاقم: ${window.location.origin}/salon/${credSalon.slug}/staff`
+                    );
+                    notify("تم نسخ بيانات المركز للحافظة");
+                  }}
+                  className="px-4 py-2.5 rounded-xl bg-teal-50 text-teal-700 font-black inline-flex items-center gap-1 cursor-pointer"
+                >
+                  <Copy size={13} />
+                  <span>نسخ</span>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+
       {/* ── SALON MODAL ── */}
       {salonModal && (
         <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4" dir="rtl">
           <div className="bg-white rounded-3xl max-w-lg w-full shadow-2xl max-h-[90vh] overflow-y-auto">
             <div className="flex items-center justify-between p-5 border-b border-gray-100">
-              <h3 className="font-black text-gray-900">{editingSalon ? "تعديل صالون" : "إضافة صالون جديد"}</h3>
-              <button onClick={() => setSalonModal(false)} className="p-2 rounded-xl hover:bg-gray-100 transition">
+              <h3 className="font-black text-gray-900">{editingSalon ? "تعديل صالون / مركز" : "إضافة مركز جديد"}</h3>
+              <button onClick={() => setSalonModal(false)} className="p-2 rounded-xl hover:bg-gray-100 transition cursor-pointer">
                 <X size={18} className="text-gray-400" />
               </button>
             </div>
             <form onSubmit={handleSaveSalon} className="p-5 space-y-4">
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-gray-700 font-semibold text-xs mb-1.5">اسم الصالون بالعربي *</label>
-                  <input className="inp" type="text" value={salonForm.nameAr} onChange={e => setSalonForm({...salonForm, nameAr: e.target.value})} placeholder="صالون فلان" required autoComplete="off" />
+                  <label className="block text-gray-700 font-semibold text-xs mb-1.5">الاسم بالعربي *</label>
+                  <input className="inp" type="text" value={salonForm.nameAr || ""} onChange={(e) => setSalonForm({ ...salonForm, nameAr: e.target.value })} required />
                 </div>
                 <div>
-                  <label className="block text-gray-700 font-semibold text-xs mb-1.5">الاسم بالإنجليزي</label>
-                  <input className="inp" type="text" value={salonForm.name} onChange={e => setSalonForm({...salonForm, name: e.target.value, slug: e.target.value.toLowerCase().replace(/\s+/g, "-")})} placeholder="Salon Name" autoComplete="off" />
+                  <label className="block text-gray-700 font-semibold text-xs mb-1.5">الاسم بالإنجليزي *</label>
+                  <input className="inp" type="text" value={salonForm.name || ""} onChange={(e) => setSalonForm({ ...salonForm, name: e.target.value, slug: editingSalon ? salonForm.slug : e.target.value.toLowerCase().replace(/\s+/g, "-").replace(/[^\w-]/g, "") })} required />
                 </div>
                 <div>
-                  <label className="block text-gray-700 font-semibold text-xs mb-1.5">نوع الصالون *</label>
-                  <select className="inp" value={salonForm.gender} onChange={e => setSalonForm({...salonForm, gender: e.target.value})}>
+                  <label className="block text-gray-700 font-semibold text-xs mb-1.5">التصنيف *</label>
+                  <select className="inp" value={salonForm.gender} onChange={(e) => setSalonForm({ ...salonForm, gender: e.target.value })}>
+                    <option value="WOMENS">حريمي وتجميل</option>
                     <option value="MENS">رجالي فقط</option>
-                    <option value="WOMENS">حريمي فقط</option>
                     <option value="BOTH">رجالي وحريمي</option>
                   </select>
                 </div>
                 <div>
+                  <label className="block text-gray-700 font-semibold text-xs mb-1.5">المنطقة / المدينة</label>
+                  <input className="inp" type="text" value={salonForm.city || ""} onChange={(e) => setSalonForm({ ...salonForm, city: e.target.value })} placeholder="الشيخ زايد / 6 أكتوبر" />
+                </div>
+                <div>
+                  <label className="block text-gray-700 font-semibold text-xs mb-1.5">التخصص الفرعي</label>
+                  <input className="inp" type="text" value={salonForm.subCategory || ""} onChange={(e) => setSalonForm({ ...salonForm, subCategory: e.target.value })} placeholder="صالون شعر وتجميل" />
+                </div>
+                <div>
                   <label className="block text-gray-700 font-semibold text-xs mb-1.5">رقم التليفون</label>
-                  <input className="inp" type="tel" value={salonForm.phone} onChange={e => setSalonForm({...salonForm, phone: e.target.value})} placeholder="01xxxxxxxxx" autoComplete="off" />
-                </div>
-                <div>
-                  <label className="block text-gray-700 font-semibold text-xs mb-1.5">وقت الفتح</label>
-                  <input className="inp" type="time" value={salonForm.openTime} onChange={e => setSalonForm({...salonForm, openTime: e.target.value})} />
-                </div>
-                <div>
-                  <label className="block text-gray-700 font-semibold text-xs mb-1.5">وقت الإغلاق</label>
-                  <input className="inp" type="time" value={salonForm.closeTime} onChange={e => setSalonForm({...salonForm, closeTime: e.target.value})} />
+                  <input className="inp" type="tel" value={salonForm.phone || ""} onChange={(e) => setSalonForm({ ...salonForm, phone: e.target.value })} />
                 </div>
                 <div className="col-span-2">
                   <label className="block text-gray-700 font-semibold text-xs mb-1.5">العنوان</label>
-                  <input className="inp" type="text" value={salonForm.address} onChange={e => setSalonForm({...salonForm, address: e.target.value})} placeholder="العنوان التفصيلي" autoComplete="off" />
+                  <input className="inp" type="text" value={salonForm.address || ""} onChange={(e) => setSalonForm({ ...salonForm, address: e.target.value })} />
                 </div>
                 <div className="col-span-2">
-                  <label className="block text-gray-700 font-semibold text-xs mb-1.5">وصف الصالون</label>
-                  <textarea className="inp resize-none" rows={2} value={salonForm.description} onChange={e => setSalonForm({...salonForm, description: e.target.value})} placeholder="نبذة عن الصالون وخدماته..." />
+                  <label className="block text-gray-700 font-semibold text-xs mb-1.5">وصف المركز</label>
+                  <textarea className="inp resize-none" rows={2} value={salonForm.description || ""} onChange={(e) => setSalonForm({ ...salonForm, description: e.target.value })} />
                 </div>
                 <div className="col-span-2">
-                  <ImageUploader label="لوجو الصالون" value={salonForm.logoUrl} onChange={url => setSalonForm({...salonForm, logoUrl: url})} />
+                  <ImageUploader label="لوجو المركز" value={salonForm.logoUrl || ""} onChange={(url) => setSalonForm({ ...salonForm, logoUrl: url })} />
                 </div>
                 <div className="col-span-2">
-                  <ImageUploader label="صورة الغلاف" value={salonForm.coverUrl} onChange={url => setSalonForm({...salonForm, coverUrl: url})} />
+                  <ImageUploader label="صورة الغلاف" value={salonForm.coverUrl || ""} onChange={(url) => setSalonForm({ ...salonForm, coverUrl: url })} />
                 </div>
               </div>
               <button type="submit" className="w-full py-3.5 btn-teal text-sm">
-                {editingSalon ? "حفظ التعديلات" : "إضافة الصالون"} ✓
+                {editingSalon ? "حفظ التعديلات" : "إضافة المركز وإنشاء حساباته"} ✓
               </button>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {/* ── SERVICE MODAL ── */}
+      {serviceModal && (
+        <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4" dir="rtl">
+          <div className="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl space-y-4">
+            <div className="flex items-center justify-between border-b border-gray-100 pb-3">
+              <h3 className="font-black text-gray-900">{editingService ? "تعديل خدمة" : "إضافة خدمة للمركز"}</h3>
+              <button onClick={() => setServiceModal(false)} className="p-1.5 rounded-xl bg-gray-100 cursor-pointer"><X size={16} /></button>
+            </div>
+            <form onSubmit={handleSaveService} className="space-y-3 text-xs">
+              <input required className="inp" placeholder="اسم الخدمة بالعربي *" value={serviceForm.nameAr} onChange={(e) => setServiceForm({ ...serviceForm, nameAr: e.target.value })} />
+              <div className="grid grid-cols-2 gap-2">
+                <input required type="number" className="inp" placeholder="السعر (ج.م) *" value={serviceForm.price} onChange={(e) => setServiceForm({ ...serviceForm, price: e.target.value })} />
+                <input required type="number" className="inp" placeholder="المدة (دقيقة)" value={serviceForm.duration} onChange={(e) => setServiceForm({ ...serviceForm, duration: e.target.value })} />
+              </div>
+              <button type="submit" className="w-full py-3 btn-teal text-xs font-black">حفظ الخدمة ✓</button>
             </form>
           </div>
         </div>
@@ -775,68 +1447,75 @@ export default function AdminPage() {
           <div className="bg-white rounded-3xl max-w-md w-full shadow-2xl">
             <div className="flex items-center justify-between p-5 border-b border-gray-100">
               <h3 className="font-black text-gray-900">حركة خزينة جديدة</h3>
-              <button onClick={() => setTxModal(false)} className="p-2 rounded-xl hover:bg-gray-100 transition"><X size={18} className="text-gray-400" /></button>
+              <button onClick={() => setTxModal(false)} className="p-2 rounded-xl hover:bg-gray-100 transition cursor-pointer"><X size={18} className="text-gray-400" /></button>
             </div>
             <form onSubmit={handleAddTx} className="p-5 space-y-4">
               <div className="grid grid-cols-2 gap-3">
-                <button type="button" onClick={() => setTxForm({...txForm, type: "IN"})}
-                  className={`py-2.5 rounded-xl font-bold text-sm border transition ${txForm.type === "IN" ? "bg-green-500 text-white border-green-500" : "border-gray-200 text-gray-500 hover:border-green-300"}`}>
+                <button type="button" onClick={() => setTxForm({ ...txForm, type: "IN" })} className={`py-2.5 rounded-xl font-bold text-sm border transition ${txForm.type === "IN" ? "bg-green-500 text-white border-green-500" : "border-gray-200 text-gray-500"}`}>
                   ⬇ وارد
                 </button>
-                <button type="button" onClick={() => setTxForm({...txForm, type: "OUT"})}
-                  className={`py-2.5 rounded-xl font-bold text-sm border transition ${txForm.type === "OUT" ? "bg-red-500 text-white border-red-500" : "border-gray-200 text-gray-500 hover:border-red-300"}`}>
+                <button type="button" onClick={() => setTxForm({ ...txForm, type: "OUT" })} className={`py-2.5 rounded-xl font-bold text-sm border transition ${txForm.type === "OUT" ? "bg-red-500 text-white border-red-500" : "border-gray-200 text-gray-500"}`}>
                   ⬆ صادر
                 </button>
               </div>
-              <div>
-                <label className="block text-gray-700 font-semibold text-xs mb-1.5">المبلغ (ج) *</label>
-                <input className="inp" type="number" step="0.01" value={txForm.amount} onChange={e => setTxForm({...txForm, amount: e.target.value})} placeholder="0.00" required autoComplete="off" />
-              </div>
-              <div>
-                <label className="block text-gray-700 font-semibold text-xs mb-1.5">البيان *</label>
-                <input className="inp" type="text" value={txForm.description} onChange={e => setTxForm({...txForm, description: e.target.value})} placeholder="وصف الحركة المالية" required autoComplete="off" />
-              </div>
-              <div>
-                <label className="block text-gray-700 font-semibold text-xs mb-1.5">التصنيف</label>
-                <select className="inp" value={txForm.category} onChange={e => setTxForm({...txForm, category: e.target.value})}>
-                  <option value="APPOINTMENT">حجز موعد</option>
-                  <option value="SALARY">مرتبات</option>
-                  <option value="EXPENSE">مصروفات</option>
-                  <option value="OTHER">أخرى</option>
-                </select>
-              </div>
+              <input className="inp" type="number" step="0.01" value={txForm.amount} onChange={(e) => setTxForm({ ...txForm, amount: e.target.value })} placeholder="المبلغ (ج) *" required />
+              <input className="inp" type="text" value={txForm.description} onChange={(e) => setTxForm({ ...txForm, description: e.target.value })} placeholder="البيان *" required />
+              <select className="inp" value={txForm.category} onChange={(e) => setTxForm({ ...txForm, category: e.target.value })}>
+                <option value="APPOINTMENT">حجز موعد</option>
+                <option value="SALARY">مرتبات</option>
+                <option value="EXPENSE">مصروفات</option>
+                <option value="OTHER">أخرى</option>
+              </select>
               <button type="submit" className="w-full py-3.5 btn-teal text-sm">تسجيل الحركة</button>
             </form>
           </div>
         </div>
       )}
 
-      {/* ── USER MODAL ── */}
+      {/* ── USER / STAFF KIOSK MODAL ── */}
       {userModal && (
         <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4" dir="rtl">
-          <div className="bg-white rounded-3xl max-w-md w-full shadow-2xl">
+          <div className="bg-white rounded-3xl max-w-md w-full shadow-2xl max-h-[90vh] overflow-y-auto">
             <div className="flex items-center justify-between p-5 border-b border-gray-100">
-              <h3 className="font-black text-gray-900">إضافة حساب جديد</h3>
-              <button onClick={() => setUserModal(false)} className="p-2 rounded-xl hover:bg-gray-100 transition"><X size={18} className="text-gray-400" /></button>
+              <h3 className="font-black text-gray-900">{editingUser ? "تعديل بيانات الموظف والـ PIN" : "إضافة موظف لشاشة الدخول"}</h3>
+              <button onClick={() => setUserModal(false)} className="p-2 rounded-xl hover:bg-gray-100 transition cursor-pointer"><X size={18} className="text-gray-400" /></button>
             </div>
-            <form onSubmit={handleAddUser} className="p-5 space-y-4">
-              <div>
-                <label className="block text-gray-700 font-semibold text-xs mb-1.5">الاسم الكامل *</label>
-                <input className="inp" type="text" value={userForm.name} onChange={e => setUserForm({...userForm, name: e.target.value})} required autoComplete="off" />
+            <form onSubmit={handleSaveUser} className="p-5 space-y-3 text-xs">
+              <input className="inp" placeholder="الاسم الظاهر على الكارت *" value={userForm.name} onChange={(e) => setUserForm({ ...userForm, name: e.target.value })} required />
+              <input className="inp" placeholder="المسمى الوظيفي (مثال: كوافيرة / استقبال)" value={userForm.title} onChange={(e) => setUserForm({ ...userForm, title: e.target.value })} />
+              {!editingUser && (
+                <input className="inp" placeholder="اسم المستخدم *" value={userForm.username} onChange={(e) => setUserForm({ ...userForm, username: e.target.value })} required />
+              )}
+              <div className="grid grid-cols-2 gap-2">
+                <input className="inp" placeholder={editingUser ? "كلمة مرور جديدة (اختياري)" : "كلمة المرور *"} value={userForm.password} onChange={(e) => setUserForm({ ...userForm, password: e.target.value })} required={!editingUser} />
+                <input className="inp tracking-widest" maxLength={8} placeholder={editingUser ? "PIN جديد (اختياري)" : "كود الـ PIN *"} value={userForm.pinCode} onChange={(e) => setUserForm({ ...userForm, pinCode: e.target.value.replace(/\D/g, "") })} required={!editingUser} />
               </div>
+              <select className="inp" value={userForm.role} onChange={(e) => setUserForm({ ...userForm, role: e.target.value })}>
+                <option value="STAFF">طاقم عمل / أخصائي</option>
+                <option value="RECEPTIONIST">استقبال وكاشير</option>
+                <option value="SALON_ADMIN">أدمن مركز</option>
+              </select>
               <div>
-                <label className="block text-gray-700 font-semibold text-xs mb-1.5">اسم المستخدم *</label>
-                <input className="inp" type="text" value={userForm.username} onChange={e => setUserForm({...userForm, username: e.target.value})} required autoComplete="off" />
+                <div className="font-bold text-gray-600 mb-1.5">أفاتار الموظف على شاشة الـ PIN:</div>
+                <div className="flex flex-wrap gap-2 mb-2">
+                  {AVATAR_PRESETS.map((av, idx) => (
+                    <button
+                      key={idx}
+                      type="button"
+                      onClick={() => setUserForm({ ...userForm, avatarUrl: av })}
+                      className={`w-11 h-11 rounded-xl overflow-hidden border-2 cursor-pointer ${
+                        userForm.avatarUrl === av ? "border-teal-600 scale-105" : "border-gray-200"
+                      }`}
+                    >
+                      <img src={av} alt="" className="w-full h-full object-cover" />
+                    </button>
+                  ))}
+                </div>
+                <ImageUploader value={userForm.avatarUrl} onChange={(url) => setUserForm({ ...userForm, avatarUrl: url })} />
               </div>
-              <div>
-                <label className="block text-gray-700 font-semibold text-xs mb-1.5">كلمة المرور *</label>
-                <input className="inp" type="text" value={userForm.password} onChange={e => setUserForm({...userForm, password: e.target.value})} required autoComplete="off" />
-              </div>
-              <div>
-                <label className="block text-gray-700 font-semibold text-xs mb-1.5">كود الأمان (PIN) *</label>
-                <input className="inp" type="text" value={userForm.pinCode} onChange={e => setUserForm({...userForm, pinCode: e.target.value.replace(/\D/g, "")})} required autoComplete="off" maxLength={8} />
-              </div>
-              <button type="submit" className="w-full py-3.5 btn-teal text-sm">إضافة الحساب</button>
+              <button type="submit" className="w-full py-3.5 btn-teal text-sm">
+                {editingUser ? "حفظ التعديل ✓" : "إضافة لشاشة الطاقم ✓"}
+              </button>
             </form>
           </div>
         </div>
@@ -845,7 +1524,6 @@ export default function AdminPage() {
   );
 }
 
-// ─── SETTING FIELD COMPONENT ───────────────────────────────────
 function SettingField({ label, settingKey, defaultValue }: { label: string; settingKey: string; defaultValue: string }) {
   const [value, setValue] = useState(defaultValue);
   const [saved, setSaved] = useState(false);
@@ -860,7 +1538,7 @@ function SettingField({ label, settingKey, defaultValue }: { label: string; sett
     <div>
       <label className="block text-gray-700 font-semibold text-xs mb-1.5">{label}</label>
       <div className="flex gap-2">
-        <input className="inp flex-1" type="text" value={value} onChange={e => setValue(e.target.value)} autoComplete="off" />
+        <input className="inp flex-1" type="text" value={value} onChange={(e) => setValue(e.target.value)} autoComplete="off" />
         <button type="button" onClick={handleSave} className={`px-4 py-2.5 rounded-xl font-bold text-xs transition ${saved ? "bg-green-500 text-white" : "bg-teal-50 text-teal-700 hover:bg-teal-100"}`}>
           {saved ? <CheckCircle size={14} /> : "حفظ"}
         </button>

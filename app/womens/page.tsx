@@ -8,6 +8,7 @@ type Salon = {
   name: string;
   nameAr: string | null;
   slug: string;
+  subCategory: string | null;
   logoUrl: string | null;
   coverUrl: string | null;
   description: string | null;
@@ -24,20 +25,29 @@ export default function WomensPage() {
   const [salons, setSalons] = useState<Salon[]>([]);
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState("");
+  const [cityFilter, setCityFilter] = useState("ALL");
 
   useEffect(() => {
-    fetch("/api/salons?gender=WOMENS&limit=50")
+    fetch("/api/salons?gender=WOMENS&limit=100")
       .then((r) => r.json())
       .then((d) => { setSalons(d.salons || []); setLoading(false); })
       .catch(() => setLoading(false));
   }, []);
 
-  const filtered = salons.filter(
-    (s) =>
-      !search ||
-      (s.nameAr || s.name).includes(search) ||
-      (s.address || "").includes(search)
-  );
+  const filtered = salons.filter((s) => {
+    const cityOk =
+      cityFilter === "ALL" ||
+      (s.city || "").includes(cityFilter) ||
+      (s.address || "").includes(cityFilter);
+    const q = search.trim().toLowerCase();
+    const textOk =
+      !q ||
+      (s.nameAr || "").toLowerCase().includes(q) ||
+      s.name.toLowerCase().includes(q) ||
+      (s.address || "").toLowerCase().includes(q) ||
+      (s.subCategory || "").toLowerCase().includes(q);
+    return cityOk && textOk;
+  });
 
   return (
     <div className="min-h-screen bg-white" dir="rtl">
@@ -57,16 +67,37 @@ export default function WomensPage() {
               <p className="text-rose-100 text-sm font-medium">Ladies' Salons & Beauty</p>
             </div>
           </div>
-          <div className="relative max-w-lg">
+          <div className="relative max-w-lg mb-4">
             <Search size={18} className="absolute right-4 top-1/2 -translate-y-1/2 text-gray-400" />
             <input
               type="text"
-              placeholder="ابحثي عن صالون أو منطقة..."
+              placeholder="ابحثي عن صالون أو مركز تجميل أو منطقة..."
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               className="w-full pr-11 pl-4 py-3.5 rounded-2xl bg-white text-gray-900 font-medium text-sm focus:outline-none focus:ring-2 focus:ring-rose-300 shadow-lg"
               autoComplete="off"
             />
+          </div>
+          <div className="flex flex-wrap gap-2">
+            {[
+              { id: "ALL", label: "الكل" },
+              { id: "الشيخ زايد", label: "الشيخ زايد" },
+              { id: "6 أكتوبر", label: "6 أكتوبر" },
+              { id: "القاهرة", label: "القاهرة" },
+            ].map((c) => (
+              <button
+                key={c.id}
+                type="button"
+                onClick={() => setCityFilter(c.id)}
+                className={`px-3.5 py-1.5 rounded-full text-xs font-black transition cursor-pointer ${
+                  cityFilter === c.id
+                    ? "bg-white text-rose-700 shadow"
+                    : "bg-white/20 text-white hover:bg-white/30"
+                }`}
+              >
+                {c.label}
+              </button>
+            ))}
           </div>
         </div>
       </div>

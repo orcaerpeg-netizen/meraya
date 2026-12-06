@@ -7,13 +7,21 @@ export async function GET(req: NextRequest) {
   const { searchParams } = req.nextUrl;
   const from = searchParams.get("from");
   const to = searchParams.get("to");
+  const salonId = searchParams.get("salonId");
+
   const where: any = {};
+  if (salonId) where.salonId = salonId;
   if (from || to) {
     where.createdAt = {};
     if (from) where.createdAt.gte = new Date(from);
     if (to) where.createdAt.lte = new Date(to + "T23:59:59");
   }
-  const txs = await (prisma as any).treasuryTransaction.findMany({ where, orderBy: { createdAt: "desc" }, take: 200 });
+
+  const txs = await (prisma as any).treasuryTransaction.findMany({
+    where,
+    orderBy: { createdAt: "desc" },
+    take: 200,
+  });
   const totalIn = txs.filter((t: any) => t.type === "IN").reduce((s: number, t: any) => s + t.amount, 0);
   const totalOut = txs.filter((t: any) => t.type === "OUT").reduce((s: number, t: any) => s + t.amount, 0);
   return NextResponse.json({ transactions: txs, totalIn, totalOut, balance: totalIn - totalOut });

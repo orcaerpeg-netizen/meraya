@@ -1895,19 +1895,23 @@ export namespace Prisma {
    */
 
   export type SalonCountOutputType = {
+    users: number
     services: number
     staff: number
     appointments: number
     gallery: number
     reviews: number
+    transactions: number
   }
 
   export type SalonCountOutputTypeSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    users?: boolean | SalonCountOutputTypeCountUsersArgs
     services?: boolean | SalonCountOutputTypeCountServicesArgs
     staff?: boolean | SalonCountOutputTypeCountStaffArgs
     appointments?: boolean | SalonCountOutputTypeCountAppointmentsArgs
     gallery?: boolean | SalonCountOutputTypeCountGalleryArgs
     reviews?: boolean | SalonCountOutputTypeCountReviewsArgs
+    transactions?: boolean | SalonCountOutputTypeCountTransactionsArgs
   }
 
   // Custom InputTypes
@@ -1919,6 +1923,13 @@ export namespace Prisma {
      * Select specific fields to fetch from the SalonCountOutputType
      */
     select?: SalonCountOutputTypeSelect<ExtArgs> | null
+  }
+
+  /**
+   * SalonCountOutputType without action
+   */
+  export type SalonCountOutputTypeCountUsersArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: UserWhereInput
   }
 
   /**
@@ -1954,6 +1965,13 @@ export namespace Prisma {
    */
   export type SalonCountOutputTypeCountReviewsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     where?: ReviewWhereInput
+  }
+
+  /**
+   * SalonCountOutputType without action
+   */
+  export type SalonCountOutputTypeCountTransactionsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: TreasuryTransactionWhereInput
   }
 
 
@@ -2101,7 +2119,9 @@ export namespace Prisma {
     password: string | null
     pinCode: string | null
     name: string | null
+    title: string | null
     role: string | null
+    salonId: string | null
     isActive: boolean | null
     avatarUrl: string | null
     createdAt: Date | null
@@ -2114,7 +2134,9 @@ export namespace Prisma {
     password: string | null
     pinCode: string | null
     name: string | null
+    title: string | null
     role: string | null
+    salonId: string | null
     isActive: boolean | null
     avatarUrl: string | null
     createdAt: Date | null
@@ -2127,7 +2149,9 @@ export namespace Prisma {
     password: number
     pinCode: number
     name: number
+    title: number
     role: number
+    salonId: number
     isActive: number
     avatarUrl: number
     createdAt: number
@@ -2142,7 +2166,9 @@ export namespace Prisma {
     password?: true
     pinCode?: true
     name?: true
+    title?: true
     role?: true
+    salonId?: true
     isActive?: true
     avatarUrl?: true
     createdAt?: true
@@ -2155,7 +2181,9 @@ export namespace Prisma {
     password?: true
     pinCode?: true
     name?: true
+    title?: true
     role?: true
+    salonId?: true
     isActive?: true
     avatarUrl?: true
     createdAt?: true
@@ -2168,7 +2196,9 @@ export namespace Prisma {
     password?: true
     pinCode?: true
     name?: true
+    title?: true
     role?: true
+    salonId?: true
     isActive?: true
     avatarUrl?: true
     createdAt?: true
@@ -2254,7 +2284,9 @@ export namespace Prisma {
     password: string
     pinCode: string
     name: string
+    title: string | null
     role: string
+    salonId: string | null
     isActive: boolean
     avatarUrl: string | null
     createdAt: Date
@@ -2284,11 +2316,14 @@ export namespace Prisma {
     password?: boolean
     pinCode?: boolean
     name?: boolean
+    title?: boolean
     role?: boolean
+    salonId?: boolean
     isActive?: boolean
     avatarUrl?: boolean
     createdAt?: boolean
     updatedAt?: boolean
+    salon?: boolean | User$salonArgs<ExtArgs>
   }, ExtArgs["result"]["user"]>
 
   export type UserSelectCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
@@ -2297,11 +2332,14 @@ export namespace Prisma {
     password?: boolean
     pinCode?: boolean
     name?: boolean
+    title?: boolean
     role?: boolean
+    salonId?: boolean
     isActive?: boolean
     avatarUrl?: boolean
     createdAt?: boolean
     updatedAt?: boolean
+    salon?: boolean | User$salonArgs<ExtArgs>
   }, ExtArgs["result"]["user"]>
 
   export type UserSelectUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
@@ -2310,11 +2348,14 @@ export namespace Prisma {
     password?: boolean
     pinCode?: boolean
     name?: boolean
+    title?: boolean
     role?: boolean
+    salonId?: boolean
     isActive?: boolean
     avatarUrl?: boolean
     createdAt?: boolean
     updatedAt?: boolean
+    salon?: boolean | User$salonArgs<ExtArgs>
   }, ExtArgs["result"]["user"]>
 
   export type UserSelectScalar = {
@@ -2323,25 +2364,40 @@ export namespace Prisma {
     password?: boolean
     pinCode?: boolean
     name?: boolean
+    title?: boolean
     role?: boolean
+    salonId?: boolean
     isActive?: boolean
     avatarUrl?: boolean
     createdAt?: boolean
     updatedAt?: boolean
   }
 
-  export type UserOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "username" | "password" | "pinCode" | "name" | "role" | "isActive" | "avatarUrl" | "createdAt" | "updatedAt", ExtArgs["result"]["user"]>
+  export type UserOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "username" | "password" | "pinCode" | "name" | "title" | "role" | "salonId" | "isActive" | "avatarUrl" | "createdAt" | "updatedAt", ExtArgs["result"]["user"]>
+  export type UserInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    salon?: boolean | User$salonArgs<ExtArgs>
+  }
+  export type UserIncludeCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    salon?: boolean | User$salonArgs<ExtArgs>
+  }
+  export type UserIncludeUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    salon?: boolean | User$salonArgs<ExtArgs>
+  }
 
   export type $UserPayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     name: "User"
-    objects: {}
+    objects: {
+      salon: Prisma.$SalonPayload<ExtArgs> | null
+    }
     scalars: $Extensions.GetPayloadResult<{
       id: string
       username: string
       password: string
       pinCode: string
       name: string
+      title: string | null
       role: string
+      salonId: string | null
       isActive: boolean
       avatarUrl: string | null
       createdAt: Date
@@ -2740,6 +2796,7 @@ export namespace Prisma {
    */
   export interface Prisma__UserClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
     readonly [Symbol.toStringTag]: "PrismaPromise"
+    salon<T extends User$salonArgs<ExtArgs> = {}>(args?: Subset<T, User$salonArgs<ExtArgs>>): Prisma__SalonClient<$Result.GetResult<Prisma.$SalonPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
     /**
      * Attaches callbacks for the resolution and/or rejection of the Promise.
      * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -2774,7 +2831,9 @@ export namespace Prisma {
     readonly password: FieldRef<"User", 'String'>
     readonly pinCode: FieldRef<"User", 'String'>
     readonly name: FieldRef<"User", 'String'>
+    readonly title: FieldRef<"User", 'String'>
     readonly role: FieldRef<"User", 'String'>
+    readonly salonId: FieldRef<"User", 'String'>
     readonly isActive: FieldRef<"User", 'Boolean'>
     readonly avatarUrl: FieldRef<"User", 'String'>
     readonly createdAt: FieldRef<"User", 'DateTime'>
@@ -2796,6 +2855,10 @@ export namespace Prisma {
      */
     omit?: UserOmit<ExtArgs> | null
     /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: UserInclude<ExtArgs> | null
+    /**
      * Filter, which User to fetch.
      */
     where: UserWhereUniqueInput
@@ -2814,6 +2877,10 @@ export namespace Prisma {
      */
     omit?: UserOmit<ExtArgs> | null
     /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: UserInclude<ExtArgs> | null
+    /**
      * Filter, which User to fetch.
      */
     where: UserWhereUniqueInput
@@ -2831,6 +2898,10 @@ export namespace Prisma {
      * Omit specific fields from the User
      */
     omit?: UserOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: UserInclude<ExtArgs> | null
     /**
      * Filter, which User to fetch.
      */
@@ -2880,6 +2951,10 @@ export namespace Prisma {
      */
     omit?: UserOmit<ExtArgs> | null
     /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: UserInclude<ExtArgs> | null
+    /**
      * Filter, which User to fetch.
      */
     where?: UserWhereInput
@@ -2927,6 +3002,10 @@ export namespace Prisma {
      * Omit specific fields from the User
      */
     omit?: UserOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: UserInclude<ExtArgs> | null
     /**
      * Filter, which Users to fetch.
      */
@@ -2976,6 +3055,10 @@ export namespace Prisma {
      */
     omit?: UserOmit<ExtArgs> | null
     /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: UserInclude<ExtArgs> | null
+    /**
      * The data needed to create a User.
      */
     data: XOR<UserCreateInput, UserUncheckedCreateInput>
@@ -3009,6 +3092,10 @@ export namespace Prisma {
      */
     data: UserCreateManyInput | UserCreateManyInput[]
     skipDuplicates?: boolean
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: UserIncludeCreateManyAndReturn<ExtArgs> | null
   }
 
   /**
@@ -3023,6 +3110,10 @@ export namespace Prisma {
      * Omit specific fields from the User
      */
     omit?: UserOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: UserInclude<ExtArgs> | null
     /**
      * The data needed to update a User.
      */
@@ -3075,6 +3166,10 @@ export namespace Prisma {
      * Limit how many Users to update.
      */
     limit?: number
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: UserIncludeUpdateManyAndReturn<ExtArgs> | null
   }
 
   /**
@@ -3089,6 +3184,10 @@ export namespace Prisma {
      * Omit specific fields from the User
      */
     omit?: UserOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: UserInclude<ExtArgs> | null
     /**
      * The filter to search for the User to update in case it exists.
      */
@@ -3116,6 +3215,10 @@ export namespace Prisma {
      */
     omit?: UserOmit<ExtArgs> | null
     /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: UserInclude<ExtArgs> | null
+    /**
      * Filter which User to delete.
      */
     where: UserWhereUniqueInput
@@ -3136,6 +3239,25 @@ export namespace Prisma {
   }
 
   /**
+   * User.salon
+   */
+  export type User$salonArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the Salon
+     */
+    select?: SalonSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the Salon
+     */
+    omit?: SalonOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: SalonInclude<ExtArgs> | null
+    where?: SalonWhereInput
+  }
+
+  /**
    * User without action
    */
   export type UserDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
@@ -3147,6 +3269,10 @@ export namespace Prisma {
      * Omit specific fields from the User
      */
     omit?: UserOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: UserInclude<ExtArgs> | null
   }
 
 
@@ -3180,11 +3306,15 @@ export namespace Prisma {
     nameAr: string | null
     slug: string | null
     gender: string | null
+    subCategory: string | null
     logoUrl: string | null
     coverUrl: string | null
     description: string | null
     phone: string | null
     whatsapp: string | null
+    instagramUrl: string | null
+    facebookUrl: string | null
+    websiteUrl: string | null
     address: string | null
     city: string | null
     openTime: string | null
@@ -3205,11 +3335,15 @@ export namespace Prisma {
     nameAr: string | null
     slug: string | null
     gender: string | null
+    subCategory: string | null
     logoUrl: string | null
     coverUrl: string | null
     description: string | null
     phone: string | null
     whatsapp: string | null
+    instagramUrl: string | null
+    facebookUrl: string | null
+    websiteUrl: string | null
     address: string | null
     city: string | null
     openTime: string | null
@@ -3230,11 +3364,15 @@ export namespace Prisma {
     nameAr: number
     slug: number
     gender: number
+    subCategory: number
     logoUrl: number
     coverUrl: number
     description: number
     phone: number
     whatsapp: number
+    instagramUrl: number
+    facebookUrl: number
+    websiteUrl: number
     address: number
     city: number
     openTime: number
@@ -3269,11 +3407,15 @@ export namespace Prisma {
     nameAr?: true
     slug?: true
     gender?: true
+    subCategory?: true
     logoUrl?: true
     coverUrl?: true
     description?: true
     phone?: true
     whatsapp?: true
+    instagramUrl?: true
+    facebookUrl?: true
+    websiteUrl?: true
     address?: true
     city?: true
     openTime?: true
@@ -3294,11 +3436,15 @@ export namespace Prisma {
     nameAr?: true
     slug?: true
     gender?: true
+    subCategory?: true
     logoUrl?: true
     coverUrl?: true
     description?: true
     phone?: true
     whatsapp?: true
+    instagramUrl?: true
+    facebookUrl?: true
+    websiteUrl?: true
     address?: true
     city?: true
     openTime?: true
@@ -3319,11 +3465,15 @@ export namespace Prisma {
     nameAr?: true
     slug?: true
     gender?: true
+    subCategory?: true
     logoUrl?: true
     coverUrl?: true
     description?: true
     phone?: true
     whatsapp?: true
+    instagramUrl?: true
+    facebookUrl?: true
+    websiteUrl?: true
     address?: true
     city?: true
     openTime?: true
@@ -3431,11 +3581,15 @@ export namespace Prisma {
     nameAr: string | null
     slug: string
     gender: string
+    subCategory: string | null
     logoUrl: string | null
     coverUrl: string | null
     description: string | null
     phone: string | null
     whatsapp: string | null
+    instagramUrl: string | null
+    facebookUrl: string | null
+    websiteUrl: string | null
     address: string | null
     city: string | null
     openTime: string | null
@@ -3475,11 +3629,15 @@ export namespace Prisma {
     nameAr?: boolean
     slug?: boolean
     gender?: boolean
+    subCategory?: boolean
     logoUrl?: boolean
     coverUrl?: boolean
     description?: boolean
     phone?: boolean
     whatsapp?: boolean
+    instagramUrl?: boolean
+    facebookUrl?: boolean
+    websiteUrl?: boolean
     address?: boolean
     city?: boolean
     openTime?: boolean
@@ -3492,11 +3650,13 @@ export namespace Prisma {
     sortOrder?: boolean
     createdAt?: boolean
     updatedAt?: boolean
+    users?: boolean | Salon$usersArgs<ExtArgs>
     services?: boolean | Salon$servicesArgs<ExtArgs>
     staff?: boolean | Salon$staffArgs<ExtArgs>
     appointments?: boolean | Salon$appointmentsArgs<ExtArgs>
     gallery?: boolean | Salon$galleryArgs<ExtArgs>
     reviews?: boolean | Salon$reviewsArgs<ExtArgs>
+    transactions?: boolean | Salon$transactionsArgs<ExtArgs>
     _count?: boolean | SalonCountOutputTypeDefaultArgs<ExtArgs>
   }, ExtArgs["result"]["salon"]>
 
@@ -3506,11 +3666,15 @@ export namespace Prisma {
     nameAr?: boolean
     slug?: boolean
     gender?: boolean
+    subCategory?: boolean
     logoUrl?: boolean
     coverUrl?: boolean
     description?: boolean
     phone?: boolean
     whatsapp?: boolean
+    instagramUrl?: boolean
+    facebookUrl?: boolean
+    websiteUrl?: boolean
     address?: boolean
     city?: boolean
     openTime?: boolean
@@ -3531,11 +3695,15 @@ export namespace Prisma {
     nameAr?: boolean
     slug?: boolean
     gender?: boolean
+    subCategory?: boolean
     logoUrl?: boolean
     coverUrl?: boolean
     description?: boolean
     phone?: boolean
     whatsapp?: boolean
+    instagramUrl?: boolean
+    facebookUrl?: boolean
+    websiteUrl?: boolean
     address?: boolean
     city?: boolean
     openTime?: boolean
@@ -3556,11 +3724,15 @@ export namespace Prisma {
     nameAr?: boolean
     slug?: boolean
     gender?: boolean
+    subCategory?: boolean
     logoUrl?: boolean
     coverUrl?: boolean
     description?: boolean
     phone?: boolean
     whatsapp?: boolean
+    instagramUrl?: boolean
+    facebookUrl?: boolean
+    websiteUrl?: boolean
     address?: boolean
     city?: boolean
     openTime?: boolean
@@ -3575,13 +3747,15 @@ export namespace Prisma {
     updatedAt?: boolean
   }
 
-  export type SalonOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "name" | "nameAr" | "slug" | "gender" | "logoUrl" | "coverUrl" | "description" | "phone" | "whatsapp" | "address" | "city" | "openTime" | "closeTime" | "workDays" | "isActive" | "isFeatured" | "rating" | "reviewCount" | "sortOrder" | "createdAt" | "updatedAt", ExtArgs["result"]["salon"]>
+  export type SalonOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "name" | "nameAr" | "slug" | "gender" | "subCategory" | "logoUrl" | "coverUrl" | "description" | "phone" | "whatsapp" | "instagramUrl" | "facebookUrl" | "websiteUrl" | "address" | "city" | "openTime" | "closeTime" | "workDays" | "isActive" | "isFeatured" | "rating" | "reviewCount" | "sortOrder" | "createdAt" | "updatedAt", ExtArgs["result"]["salon"]>
   export type SalonInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    users?: boolean | Salon$usersArgs<ExtArgs>
     services?: boolean | Salon$servicesArgs<ExtArgs>
     staff?: boolean | Salon$staffArgs<ExtArgs>
     appointments?: boolean | Salon$appointmentsArgs<ExtArgs>
     gallery?: boolean | Salon$galleryArgs<ExtArgs>
     reviews?: boolean | Salon$reviewsArgs<ExtArgs>
+    transactions?: boolean | Salon$transactionsArgs<ExtArgs>
     _count?: boolean | SalonCountOutputTypeDefaultArgs<ExtArgs>
   }
   export type SalonIncludeCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {}
@@ -3590,11 +3764,13 @@ export namespace Prisma {
   export type $SalonPayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     name: "Salon"
     objects: {
+      users: Prisma.$UserPayload<ExtArgs>[]
       services: Prisma.$ServicePayload<ExtArgs>[]
       staff: Prisma.$StaffMemberPayload<ExtArgs>[]
       appointments: Prisma.$AppointmentPayload<ExtArgs>[]
       gallery: Prisma.$GalleryImagePayload<ExtArgs>[]
       reviews: Prisma.$ReviewPayload<ExtArgs>[]
+      transactions: Prisma.$TreasuryTransactionPayload<ExtArgs>[]
     }
     scalars: $Extensions.GetPayloadResult<{
       id: string
@@ -3602,11 +3778,15 @@ export namespace Prisma {
       nameAr: string | null
       slug: string
       gender: string
+      subCategory: string | null
       logoUrl: string | null
       coverUrl: string | null
       description: string | null
       phone: string | null
       whatsapp: string | null
+      instagramUrl: string | null
+      facebookUrl: string | null
+      websiteUrl: string | null
       address: string | null
       city: string | null
       openTime: string | null
@@ -4013,11 +4193,13 @@ export namespace Prisma {
    */
   export interface Prisma__SalonClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
     readonly [Symbol.toStringTag]: "PrismaPromise"
+    users<T extends Salon$usersArgs<ExtArgs> = {}>(args?: Subset<T, Salon$usersArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     services<T extends Salon$servicesArgs<ExtArgs> = {}>(args?: Subset<T, Salon$servicesArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$ServicePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     staff<T extends Salon$staffArgs<ExtArgs> = {}>(args?: Subset<T, Salon$staffArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$StaffMemberPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     appointments<T extends Salon$appointmentsArgs<ExtArgs> = {}>(args?: Subset<T, Salon$appointmentsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$AppointmentPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     gallery<T extends Salon$galleryArgs<ExtArgs> = {}>(args?: Subset<T, Salon$galleryArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$GalleryImagePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     reviews<T extends Salon$reviewsArgs<ExtArgs> = {}>(args?: Subset<T, Salon$reviewsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$ReviewPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+    transactions<T extends Salon$transactionsArgs<ExtArgs> = {}>(args?: Subset<T, Salon$transactionsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$TreasuryTransactionPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     /**
      * Attaches callbacks for the resolution and/or rejection of the Promise.
      * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -4052,11 +4234,15 @@ export namespace Prisma {
     readonly nameAr: FieldRef<"Salon", 'String'>
     readonly slug: FieldRef<"Salon", 'String'>
     readonly gender: FieldRef<"Salon", 'String'>
+    readonly subCategory: FieldRef<"Salon", 'String'>
     readonly logoUrl: FieldRef<"Salon", 'String'>
     readonly coverUrl: FieldRef<"Salon", 'String'>
     readonly description: FieldRef<"Salon", 'String'>
     readonly phone: FieldRef<"Salon", 'String'>
     readonly whatsapp: FieldRef<"Salon", 'String'>
+    readonly instagramUrl: FieldRef<"Salon", 'String'>
+    readonly facebookUrl: FieldRef<"Salon", 'String'>
+    readonly websiteUrl: FieldRef<"Salon", 'String'>
     readonly address: FieldRef<"Salon", 'String'>
     readonly city: FieldRef<"Salon", 'String'>
     readonly openTime: FieldRef<"Salon", 'String'>
@@ -4462,6 +4648,30 @@ export namespace Prisma {
   }
 
   /**
+   * Salon.users
+   */
+  export type Salon$usersArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the User
+     */
+    select?: UserSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the User
+     */
+    omit?: UserOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: UserInclude<ExtArgs> | null
+    where?: UserWhereInput
+    orderBy?: UserOrderByWithRelationInput | UserOrderByWithRelationInput[]
+    cursor?: UserWhereUniqueInput
+    take?: number
+    skip?: number
+    distinct?: UserScalarFieldEnum | UserScalarFieldEnum[]
+  }
+
+  /**
    * Salon.services
    */
   export type Salon$servicesArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
@@ -4579,6 +4789,30 @@ export namespace Prisma {
     take?: number
     skip?: number
     distinct?: ReviewScalarFieldEnum | ReviewScalarFieldEnum[]
+  }
+
+  /**
+   * Salon.transactions
+   */
+  export type Salon$transactionsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the TreasuryTransaction
+     */
+    select?: TreasuryTransactionSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the TreasuryTransaction
+     */
+    omit?: TreasuryTransactionOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: TreasuryTransactionInclude<ExtArgs> | null
+    where?: TreasuryTransactionWhereInput
+    orderBy?: TreasuryTransactionOrderByWithRelationInput | TreasuryTransactionOrderByWithRelationInput[]
+    cursor?: TreasuryTransactionWhereUniqueInput
+    take?: number
+    skip?: number
+    distinct?: TreasuryTransactionScalarFieldEnum | TreasuryTransactionScalarFieldEnum[]
   }
 
   /**
@@ -14153,6 +14387,7 @@ export namespace Prisma {
 
   export type TreasuryTransactionMinAggregateOutputType = {
     id: string | null
+    salonId: string | null
     type: string | null
     category: string | null
     amount: number | null
@@ -14165,6 +14400,7 @@ export namespace Prisma {
 
   export type TreasuryTransactionMaxAggregateOutputType = {
     id: string | null
+    salonId: string | null
     type: string | null
     category: string | null
     amount: number | null
@@ -14177,6 +14413,7 @@ export namespace Prisma {
 
   export type TreasuryTransactionCountAggregateOutputType = {
     id: number
+    salonId: number
     type: number
     category: number
     amount: number
@@ -14199,6 +14436,7 @@ export namespace Prisma {
 
   export type TreasuryTransactionMinAggregateInputType = {
     id?: true
+    salonId?: true
     type?: true
     category?: true
     amount?: true
@@ -14211,6 +14449,7 @@ export namespace Prisma {
 
   export type TreasuryTransactionMaxAggregateInputType = {
     id?: true
+    salonId?: true
     type?: true
     category?: true
     amount?: true
@@ -14223,6 +14462,7 @@ export namespace Prisma {
 
   export type TreasuryTransactionCountAggregateInputType = {
     id?: true
+    salonId?: true
     type?: true
     category?: true
     amount?: true
@@ -14322,6 +14562,7 @@ export namespace Prisma {
 
   export type TreasuryTransactionGroupByOutputType = {
     id: string
+    salonId: string | null
     type: string
     category: string
     amount: number
@@ -14353,6 +14594,7 @@ export namespace Prisma {
 
   export type TreasuryTransactionSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
     id?: boolean
+    salonId?: boolean
     type?: boolean
     category?: boolean
     amount?: boolean
@@ -14361,10 +14603,12 @@ export namespace Prisma {
     paymentMethod?: boolean
     createdBy?: boolean
     createdAt?: boolean
+    salon?: boolean | TreasuryTransaction$salonArgs<ExtArgs>
   }, ExtArgs["result"]["treasuryTransaction"]>
 
   export type TreasuryTransactionSelectCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
     id?: boolean
+    salonId?: boolean
     type?: boolean
     category?: boolean
     amount?: boolean
@@ -14373,10 +14617,12 @@ export namespace Prisma {
     paymentMethod?: boolean
     createdBy?: boolean
     createdAt?: boolean
+    salon?: boolean | TreasuryTransaction$salonArgs<ExtArgs>
   }, ExtArgs["result"]["treasuryTransaction"]>
 
   export type TreasuryTransactionSelectUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
     id?: boolean
+    salonId?: boolean
     type?: boolean
     category?: boolean
     amount?: boolean
@@ -14385,10 +14631,12 @@ export namespace Prisma {
     paymentMethod?: boolean
     createdBy?: boolean
     createdAt?: boolean
+    salon?: boolean | TreasuryTransaction$salonArgs<ExtArgs>
   }, ExtArgs["result"]["treasuryTransaction"]>
 
   export type TreasuryTransactionSelectScalar = {
     id?: boolean
+    salonId?: boolean
     type?: boolean
     category?: boolean
     amount?: boolean
@@ -14399,13 +14647,25 @@ export namespace Prisma {
     createdAt?: boolean
   }
 
-  export type TreasuryTransactionOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "type" | "category" | "amount" | "description" | "reference" | "paymentMethod" | "createdBy" | "createdAt", ExtArgs["result"]["treasuryTransaction"]>
+  export type TreasuryTransactionOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "salonId" | "type" | "category" | "amount" | "description" | "reference" | "paymentMethod" | "createdBy" | "createdAt", ExtArgs["result"]["treasuryTransaction"]>
+  export type TreasuryTransactionInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    salon?: boolean | TreasuryTransaction$salonArgs<ExtArgs>
+  }
+  export type TreasuryTransactionIncludeCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    salon?: boolean | TreasuryTransaction$salonArgs<ExtArgs>
+  }
+  export type TreasuryTransactionIncludeUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    salon?: boolean | TreasuryTransaction$salonArgs<ExtArgs>
+  }
 
   export type $TreasuryTransactionPayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     name: "TreasuryTransaction"
-    objects: {}
+    objects: {
+      salon: Prisma.$SalonPayload<ExtArgs> | null
+    }
     scalars: $Extensions.GetPayloadResult<{
       id: string
+      salonId: string | null
       type: string
       category: string
       amount: number
@@ -14808,6 +15068,7 @@ export namespace Prisma {
    */
   export interface Prisma__TreasuryTransactionClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
     readonly [Symbol.toStringTag]: "PrismaPromise"
+    salon<T extends TreasuryTransaction$salonArgs<ExtArgs> = {}>(args?: Subset<T, TreasuryTransaction$salonArgs<ExtArgs>>): Prisma__SalonClient<$Result.GetResult<Prisma.$SalonPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
     /**
      * Attaches callbacks for the resolution and/or rejection of the Promise.
      * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -14838,6 +15099,7 @@ export namespace Prisma {
    */
   interface TreasuryTransactionFieldRefs {
     readonly id: FieldRef<"TreasuryTransaction", 'String'>
+    readonly salonId: FieldRef<"TreasuryTransaction", 'String'>
     readonly type: FieldRef<"TreasuryTransaction", 'String'>
     readonly category: FieldRef<"TreasuryTransaction", 'String'>
     readonly amount: FieldRef<"TreasuryTransaction", 'Float'>
@@ -14863,6 +15125,10 @@ export namespace Prisma {
      */
     omit?: TreasuryTransactionOmit<ExtArgs> | null
     /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: TreasuryTransactionInclude<ExtArgs> | null
+    /**
      * Filter, which TreasuryTransaction to fetch.
      */
     where: TreasuryTransactionWhereUniqueInput
@@ -14881,6 +15147,10 @@ export namespace Prisma {
      */
     omit?: TreasuryTransactionOmit<ExtArgs> | null
     /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: TreasuryTransactionInclude<ExtArgs> | null
+    /**
      * Filter, which TreasuryTransaction to fetch.
      */
     where: TreasuryTransactionWhereUniqueInput
@@ -14898,6 +15168,10 @@ export namespace Prisma {
      * Omit specific fields from the TreasuryTransaction
      */
     omit?: TreasuryTransactionOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: TreasuryTransactionInclude<ExtArgs> | null
     /**
      * Filter, which TreasuryTransaction to fetch.
      */
@@ -14947,6 +15221,10 @@ export namespace Prisma {
      */
     omit?: TreasuryTransactionOmit<ExtArgs> | null
     /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: TreasuryTransactionInclude<ExtArgs> | null
+    /**
      * Filter, which TreasuryTransaction to fetch.
      */
     where?: TreasuryTransactionWhereInput
@@ -14994,6 +15272,10 @@ export namespace Prisma {
      * Omit specific fields from the TreasuryTransaction
      */
     omit?: TreasuryTransactionOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: TreasuryTransactionInclude<ExtArgs> | null
     /**
      * Filter, which TreasuryTransactions to fetch.
      */
@@ -15043,6 +15325,10 @@ export namespace Prisma {
      */
     omit?: TreasuryTransactionOmit<ExtArgs> | null
     /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: TreasuryTransactionInclude<ExtArgs> | null
+    /**
      * The data needed to create a TreasuryTransaction.
      */
     data: XOR<TreasuryTransactionCreateInput, TreasuryTransactionUncheckedCreateInput>
@@ -15076,6 +15362,10 @@ export namespace Prisma {
      */
     data: TreasuryTransactionCreateManyInput | TreasuryTransactionCreateManyInput[]
     skipDuplicates?: boolean
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: TreasuryTransactionIncludeCreateManyAndReturn<ExtArgs> | null
   }
 
   /**
@@ -15090,6 +15380,10 @@ export namespace Prisma {
      * Omit specific fields from the TreasuryTransaction
      */
     omit?: TreasuryTransactionOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: TreasuryTransactionInclude<ExtArgs> | null
     /**
      * The data needed to update a TreasuryTransaction.
      */
@@ -15142,6 +15436,10 @@ export namespace Prisma {
      * Limit how many TreasuryTransactions to update.
      */
     limit?: number
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: TreasuryTransactionIncludeUpdateManyAndReturn<ExtArgs> | null
   }
 
   /**
@@ -15156,6 +15454,10 @@ export namespace Prisma {
      * Omit specific fields from the TreasuryTransaction
      */
     omit?: TreasuryTransactionOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: TreasuryTransactionInclude<ExtArgs> | null
     /**
      * The filter to search for the TreasuryTransaction to update in case it exists.
      */
@@ -15183,6 +15485,10 @@ export namespace Prisma {
      */
     omit?: TreasuryTransactionOmit<ExtArgs> | null
     /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: TreasuryTransactionInclude<ExtArgs> | null
+    /**
      * Filter which TreasuryTransaction to delete.
      */
     where: TreasuryTransactionWhereUniqueInput
@@ -15203,6 +15509,25 @@ export namespace Prisma {
   }
 
   /**
+   * TreasuryTransaction.salon
+   */
+  export type TreasuryTransaction$salonArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the Salon
+     */
+    select?: SalonSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the Salon
+     */
+    omit?: SalonOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: SalonInclude<ExtArgs> | null
+    where?: SalonWhereInput
+  }
+
+  /**
    * TreasuryTransaction without action
    */
   export type TreasuryTransactionDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
@@ -15214,6 +15539,10 @@ export namespace Prisma {
      * Omit specific fields from the TreasuryTransaction
      */
     omit?: TreasuryTransactionOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: TreasuryTransactionInclude<ExtArgs> | null
   }
 
 
@@ -16211,7 +16540,9 @@ export namespace Prisma {
     password: 'password',
     pinCode: 'pinCode',
     name: 'name',
+    title: 'title',
     role: 'role',
+    salonId: 'salonId',
     isActive: 'isActive',
     avatarUrl: 'avatarUrl',
     createdAt: 'createdAt',
@@ -16227,11 +16558,15 @@ export namespace Prisma {
     nameAr: 'nameAr',
     slug: 'slug',
     gender: 'gender',
+    subCategory: 'subCategory',
     logoUrl: 'logoUrl',
     coverUrl: 'coverUrl',
     description: 'description',
     phone: 'phone',
     whatsapp: 'whatsapp',
+    instagramUrl: 'instagramUrl',
+    facebookUrl: 'facebookUrl',
+    websiteUrl: 'websiteUrl',
     address: 'address',
     city: 'city',
     openTime: 'openTime',
@@ -16388,6 +16723,7 @@ export namespace Prisma {
 
   export const TreasuryTransactionScalarFieldEnum: {
     id: 'id',
+    salonId: 'salonId',
     type: 'type',
     category: 'category',
     amount: 'amount',
@@ -16514,11 +16850,14 @@ export namespace Prisma {
     password?: StringFilter<"User"> | string
     pinCode?: StringFilter<"User"> | string
     name?: StringFilter<"User"> | string
+    title?: StringNullableFilter<"User"> | string | null
     role?: StringFilter<"User"> | string
+    salonId?: StringNullableFilter<"User"> | string | null
     isActive?: BoolFilter<"User"> | boolean
     avatarUrl?: StringNullableFilter<"User"> | string | null
     createdAt?: DateTimeFilter<"User"> | Date | string
     updatedAt?: DateTimeFilter<"User"> | Date | string
+    salon?: XOR<SalonNullableScalarRelationFilter, SalonWhereInput> | null
   }
 
   export type UserOrderByWithRelationInput = {
@@ -16527,11 +16866,14 @@ export namespace Prisma {
     password?: SortOrder
     pinCode?: SortOrder
     name?: SortOrder
+    title?: SortOrderInput | SortOrder
     role?: SortOrder
+    salonId?: SortOrderInput | SortOrder
     isActive?: SortOrder
     avatarUrl?: SortOrderInput | SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
+    salon?: SalonOrderByWithRelationInput
   }
 
   export type UserWhereUniqueInput = Prisma.AtLeast<{
@@ -16543,11 +16885,14 @@ export namespace Prisma {
     password?: StringFilter<"User"> | string
     pinCode?: StringFilter<"User"> | string
     name?: StringFilter<"User"> | string
+    title?: StringNullableFilter<"User"> | string | null
     role?: StringFilter<"User"> | string
+    salonId?: StringNullableFilter<"User"> | string | null
     isActive?: BoolFilter<"User"> | boolean
     avatarUrl?: StringNullableFilter<"User"> | string | null
     createdAt?: DateTimeFilter<"User"> | Date | string
     updatedAt?: DateTimeFilter<"User"> | Date | string
+    salon?: XOR<SalonNullableScalarRelationFilter, SalonWhereInput> | null
   }, "id" | "username">
 
   export type UserOrderByWithAggregationInput = {
@@ -16556,7 +16901,9 @@ export namespace Prisma {
     password?: SortOrder
     pinCode?: SortOrder
     name?: SortOrder
+    title?: SortOrderInput | SortOrder
     role?: SortOrder
+    salonId?: SortOrderInput | SortOrder
     isActive?: SortOrder
     avatarUrl?: SortOrderInput | SortOrder
     createdAt?: SortOrder
@@ -16575,7 +16922,9 @@ export namespace Prisma {
     password?: StringWithAggregatesFilter<"User"> | string
     pinCode?: StringWithAggregatesFilter<"User"> | string
     name?: StringWithAggregatesFilter<"User"> | string
+    title?: StringNullableWithAggregatesFilter<"User"> | string | null
     role?: StringWithAggregatesFilter<"User"> | string
+    salonId?: StringNullableWithAggregatesFilter<"User"> | string | null
     isActive?: BoolWithAggregatesFilter<"User"> | boolean
     avatarUrl?: StringNullableWithAggregatesFilter<"User"> | string | null
     createdAt?: DateTimeWithAggregatesFilter<"User"> | Date | string
@@ -16591,11 +16940,15 @@ export namespace Prisma {
     nameAr?: StringNullableFilter<"Salon"> | string | null
     slug?: StringFilter<"Salon"> | string
     gender?: StringFilter<"Salon"> | string
+    subCategory?: StringNullableFilter<"Salon"> | string | null
     logoUrl?: StringNullableFilter<"Salon"> | string | null
     coverUrl?: StringNullableFilter<"Salon"> | string | null
     description?: StringNullableFilter<"Salon"> | string | null
     phone?: StringNullableFilter<"Salon"> | string | null
     whatsapp?: StringNullableFilter<"Salon"> | string | null
+    instagramUrl?: StringNullableFilter<"Salon"> | string | null
+    facebookUrl?: StringNullableFilter<"Salon"> | string | null
+    websiteUrl?: StringNullableFilter<"Salon"> | string | null
     address?: StringNullableFilter<"Salon"> | string | null
     city?: StringNullableFilter<"Salon"> | string | null
     openTime?: StringNullableFilter<"Salon"> | string | null
@@ -16608,11 +16961,13 @@ export namespace Prisma {
     sortOrder?: IntFilter<"Salon"> | number
     createdAt?: DateTimeFilter<"Salon"> | Date | string
     updatedAt?: DateTimeFilter<"Salon"> | Date | string
+    users?: UserListRelationFilter
     services?: ServiceListRelationFilter
     staff?: StaffMemberListRelationFilter
     appointments?: AppointmentListRelationFilter
     gallery?: GalleryImageListRelationFilter
     reviews?: ReviewListRelationFilter
+    transactions?: TreasuryTransactionListRelationFilter
   }
 
   export type SalonOrderByWithRelationInput = {
@@ -16621,11 +16976,15 @@ export namespace Prisma {
     nameAr?: SortOrderInput | SortOrder
     slug?: SortOrder
     gender?: SortOrder
+    subCategory?: SortOrderInput | SortOrder
     logoUrl?: SortOrderInput | SortOrder
     coverUrl?: SortOrderInput | SortOrder
     description?: SortOrderInput | SortOrder
     phone?: SortOrderInput | SortOrder
     whatsapp?: SortOrderInput | SortOrder
+    instagramUrl?: SortOrderInput | SortOrder
+    facebookUrl?: SortOrderInput | SortOrder
+    websiteUrl?: SortOrderInput | SortOrder
     address?: SortOrderInput | SortOrder
     city?: SortOrderInput | SortOrder
     openTime?: SortOrderInput | SortOrder
@@ -16638,11 +16997,13 @@ export namespace Prisma {
     sortOrder?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
+    users?: UserOrderByRelationAggregateInput
     services?: ServiceOrderByRelationAggregateInput
     staff?: StaffMemberOrderByRelationAggregateInput
     appointments?: AppointmentOrderByRelationAggregateInput
     gallery?: GalleryImageOrderByRelationAggregateInput
     reviews?: ReviewOrderByRelationAggregateInput
+    transactions?: TreasuryTransactionOrderByRelationAggregateInput
   }
 
   export type SalonWhereUniqueInput = Prisma.AtLeast<{
@@ -16654,11 +17015,15 @@ export namespace Prisma {
     name?: StringFilter<"Salon"> | string
     nameAr?: StringNullableFilter<"Salon"> | string | null
     gender?: StringFilter<"Salon"> | string
+    subCategory?: StringNullableFilter<"Salon"> | string | null
     logoUrl?: StringNullableFilter<"Salon"> | string | null
     coverUrl?: StringNullableFilter<"Salon"> | string | null
     description?: StringNullableFilter<"Salon"> | string | null
     phone?: StringNullableFilter<"Salon"> | string | null
     whatsapp?: StringNullableFilter<"Salon"> | string | null
+    instagramUrl?: StringNullableFilter<"Salon"> | string | null
+    facebookUrl?: StringNullableFilter<"Salon"> | string | null
+    websiteUrl?: StringNullableFilter<"Salon"> | string | null
     address?: StringNullableFilter<"Salon"> | string | null
     city?: StringNullableFilter<"Salon"> | string | null
     openTime?: StringNullableFilter<"Salon"> | string | null
@@ -16671,11 +17036,13 @@ export namespace Prisma {
     sortOrder?: IntFilter<"Salon"> | number
     createdAt?: DateTimeFilter<"Salon"> | Date | string
     updatedAt?: DateTimeFilter<"Salon"> | Date | string
+    users?: UserListRelationFilter
     services?: ServiceListRelationFilter
     staff?: StaffMemberListRelationFilter
     appointments?: AppointmentListRelationFilter
     gallery?: GalleryImageListRelationFilter
     reviews?: ReviewListRelationFilter
+    transactions?: TreasuryTransactionListRelationFilter
   }, "id" | "slug">
 
   export type SalonOrderByWithAggregationInput = {
@@ -16684,11 +17051,15 @@ export namespace Prisma {
     nameAr?: SortOrderInput | SortOrder
     slug?: SortOrder
     gender?: SortOrder
+    subCategory?: SortOrderInput | SortOrder
     logoUrl?: SortOrderInput | SortOrder
     coverUrl?: SortOrderInput | SortOrder
     description?: SortOrderInput | SortOrder
     phone?: SortOrderInput | SortOrder
     whatsapp?: SortOrderInput | SortOrder
+    instagramUrl?: SortOrderInput | SortOrder
+    facebookUrl?: SortOrderInput | SortOrder
+    websiteUrl?: SortOrderInput | SortOrder
     address?: SortOrderInput | SortOrder
     city?: SortOrderInput | SortOrder
     openTime?: SortOrderInput | SortOrder
@@ -16717,11 +17088,15 @@ export namespace Prisma {
     nameAr?: StringNullableWithAggregatesFilter<"Salon"> | string | null
     slug?: StringWithAggregatesFilter<"Salon"> | string
     gender?: StringWithAggregatesFilter<"Salon"> | string
+    subCategory?: StringNullableWithAggregatesFilter<"Salon"> | string | null
     logoUrl?: StringNullableWithAggregatesFilter<"Salon"> | string | null
     coverUrl?: StringNullableWithAggregatesFilter<"Salon"> | string | null
     description?: StringNullableWithAggregatesFilter<"Salon"> | string | null
     phone?: StringNullableWithAggregatesFilter<"Salon"> | string | null
     whatsapp?: StringNullableWithAggregatesFilter<"Salon"> | string | null
+    instagramUrl?: StringNullableWithAggregatesFilter<"Salon"> | string | null
+    facebookUrl?: StringNullableWithAggregatesFilter<"Salon"> | string | null
+    websiteUrl?: StringNullableWithAggregatesFilter<"Salon"> | string | null
     address?: StringNullableWithAggregatesFilter<"Salon"> | string | null
     city?: StringNullableWithAggregatesFilter<"Salon"> | string | null
     openTime?: StringNullableWithAggregatesFilter<"Salon"> | string | null
@@ -17455,6 +17830,7 @@ export namespace Prisma {
     OR?: TreasuryTransactionWhereInput[]
     NOT?: TreasuryTransactionWhereInput | TreasuryTransactionWhereInput[]
     id?: StringFilter<"TreasuryTransaction"> | string
+    salonId?: StringNullableFilter<"TreasuryTransaction"> | string | null
     type?: StringFilter<"TreasuryTransaction"> | string
     category?: StringFilter<"TreasuryTransaction"> | string
     amount?: FloatFilter<"TreasuryTransaction"> | number
@@ -17463,10 +17839,12 @@ export namespace Prisma {
     paymentMethod?: StringFilter<"TreasuryTransaction"> | string
     createdBy?: StringFilter<"TreasuryTransaction"> | string
     createdAt?: DateTimeFilter<"TreasuryTransaction"> | Date | string
+    salon?: XOR<SalonNullableScalarRelationFilter, SalonWhereInput> | null
   }
 
   export type TreasuryTransactionOrderByWithRelationInput = {
     id?: SortOrder
+    salonId?: SortOrderInput | SortOrder
     type?: SortOrder
     category?: SortOrder
     amount?: SortOrder
@@ -17475,6 +17853,7 @@ export namespace Prisma {
     paymentMethod?: SortOrder
     createdBy?: SortOrder
     createdAt?: SortOrder
+    salon?: SalonOrderByWithRelationInput
   }
 
   export type TreasuryTransactionWhereUniqueInput = Prisma.AtLeast<{
@@ -17482,6 +17861,7 @@ export namespace Prisma {
     AND?: TreasuryTransactionWhereInput | TreasuryTransactionWhereInput[]
     OR?: TreasuryTransactionWhereInput[]
     NOT?: TreasuryTransactionWhereInput | TreasuryTransactionWhereInput[]
+    salonId?: StringNullableFilter<"TreasuryTransaction"> | string | null
     type?: StringFilter<"TreasuryTransaction"> | string
     category?: StringFilter<"TreasuryTransaction"> | string
     amount?: FloatFilter<"TreasuryTransaction"> | number
@@ -17490,10 +17870,12 @@ export namespace Prisma {
     paymentMethod?: StringFilter<"TreasuryTransaction"> | string
     createdBy?: StringFilter<"TreasuryTransaction"> | string
     createdAt?: DateTimeFilter<"TreasuryTransaction"> | Date | string
+    salon?: XOR<SalonNullableScalarRelationFilter, SalonWhereInput> | null
   }, "id">
 
   export type TreasuryTransactionOrderByWithAggregationInput = {
     id?: SortOrder
+    salonId?: SortOrderInput | SortOrder
     type?: SortOrder
     category?: SortOrder
     amount?: SortOrder
@@ -17514,6 +17896,7 @@ export namespace Prisma {
     OR?: TreasuryTransactionScalarWhereWithAggregatesInput[]
     NOT?: TreasuryTransactionScalarWhereWithAggregatesInput | TreasuryTransactionScalarWhereWithAggregatesInput[]
     id?: StringWithAggregatesFilter<"TreasuryTransaction"> | string
+    salonId?: StringNullableWithAggregatesFilter<"TreasuryTransaction"> | string | null
     type?: StringWithAggregatesFilter<"TreasuryTransaction"> | string
     category?: StringWithAggregatesFilter<"TreasuryTransaction"> | string
     amount?: FloatWithAggregatesFilter<"TreasuryTransaction"> | number
@@ -17572,11 +17955,13 @@ export namespace Prisma {
     password: string
     pinCode: string
     name: string
+    title?: string | null
     role?: string
     isActive?: boolean
     avatarUrl?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
+    salon?: SalonCreateNestedOneWithoutUsersInput
   }
 
   export type UserUncheckedCreateInput = {
@@ -17585,7 +17970,9 @@ export namespace Prisma {
     password: string
     pinCode: string
     name: string
+    title?: string | null
     role?: string
+    salonId?: string | null
     isActive?: boolean
     avatarUrl?: string | null
     createdAt?: Date | string
@@ -17598,11 +17985,13 @@ export namespace Prisma {
     password?: StringFieldUpdateOperationsInput | string
     pinCode?: StringFieldUpdateOperationsInput | string
     name?: StringFieldUpdateOperationsInput | string
+    title?: NullableStringFieldUpdateOperationsInput | string | null
     role?: StringFieldUpdateOperationsInput | string
     isActive?: BoolFieldUpdateOperationsInput | boolean
     avatarUrl?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    salon?: SalonUpdateOneWithoutUsersNestedInput
   }
 
   export type UserUncheckedUpdateInput = {
@@ -17611,7 +18000,9 @@ export namespace Prisma {
     password?: StringFieldUpdateOperationsInput | string
     pinCode?: StringFieldUpdateOperationsInput | string
     name?: StringFieldUpdateOperationsInput | string
+    title?: NullableStringFieldUpdateOperationsInput | string | null
     role?: StringFieldUpdateOperationsInput | string
+    salonId?: NullableStringFieldUpdateOperationsInput | string | null
     isActive?: BoolFieldUpdateOperationsInput | boolean
     avatarUrl?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -17624,7 +18015,9 @@ export namespace Prisma {
     password: string
     pinCode: string
     name: string
+    title?: string | null
     role?: string
+    salonId?: string | null
     isActive?: boolean
     avatarUrl?: string | null
     createdAt?: Date | string
@@ -17637,6 +18030,7 @@ export namespace Prisma {
     password?: StringFieldUpdateOperationsInput | string
     pinCode?: StringFieldUpdateOperationsInput | string
     name?: StringFieldUpdateOperationsInput | string
+    title?: NullableStringFieldUpdateOperationsInput | string | null
     role?: StringFieldUpdateOperationsInput | string
     isActive?: BoolFieldUpdateOperationsInput | boolean
     avatarUrl?: NullableStringFieldUpdateOperationsInput | string | null
@@ -17650,7 +18044,9 @@ export namespace Prisma {
     password?: StringFieldUpdateOperationsInput | string
     pinCode?: StringFieldUpdateOperationsInput | string
     name?: StringFieldUpdateOperationsInput | string
+    title?: NullableStringFieldUpdateOperationsInput | string | null
     role?: StringFieldUpdateOperationsInput | string
+    salonId?: NullableStringFieldUpdateOperationsInput | string | null
     isActive?: BoolFieldUpdateOperationsInput | boolean
     avatarUrl?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -17663,11 +18059,15 @@ export namespace Prisma {
     nameAr?: string | null
     slug: string
     gender?: string
+    subCategory?: string | null
     logoUrl?: string | null
     coverUrl?: string | null
     description?: string | null
     phone?: string | null
     whatsapp?: string | null
+    instagramUrl?: string | null
+    facebookUrl?: string | null
+    websiteUrl?: string | null
     address?: string | null
     city?: string | null
     openTime?: string | null
@@ -17680,11 +18080,13 @@ export namespace Prisma {
     sortOrder?: number
     createdAt?: Date | string
     updatedAt?: Date | string
+    users?: UserCreateNestedManyWithoutSalonInput
     services?: ServiceCreateNestedManyWithoutSalonInput
     staff?: StaffMemberCreateNestedManyWithoutSalonInput
     appointments?: AppointmentCreateNestedManyWithoutSalonInput
     gallery?: GalleryImageCreateNestedManyWithoutSalonInput
     reviews?: ReviewCreateNestedManyWithoutSalonInput
+    transactions?: TreasuryTransactionCreateNestedManyWithoutSalonInput
   }
 
   export type SalonUncheckedCreateInput = {
@@ -17693,11 +18095,15 @@ export namespace Prisma {
     nameAr?: string | null
     slug: string
     gender?: string
+    subCategory?: string | null
     logoUrl?: string | null
     coverUrl?: string | null
     description?: string | null
     phone?: string | null
     whatsapp?: string | null
+    instagramUrl?: string | null
+    facebookUrl?: string | null
+    websiteUrl?: string | null
     address?: string | null
     city?: string | null
     openTime?: string | null
@@ -17710,11 +18116,13 @@ export namespace Prisma {
     sortOrder?: number
     createdAt?: Date | string
     updatedAt?: Date | string
+    users?: UserUncheckedCreateNestedManyWithoutSalonInput
     services?: ServiceUncheckedCreateNestedManyWithoutSalonInput
     staff?: StaffMemberUncheckedCreateNestedManyWithoutSalonInput
     appointments?: AppointmentUncheckedCreateNestedManyWithoutSalonInput
     gallery?: GalleryImageUncheckedCreateNestedManyWithoutSalonInput
     reviews?: ReviewUncheckedCreateNestedManyWithoutSalonInput
+    transactions?: TreasuryTransactionUncheckedCreateNestedManyWithoutSalonInput
   }
 
   export type SalonUpdateInput = {
@@ -17723,11 +18131,15 @@ export namespace Prisma {
     nameAr?: NullableStringFieldUpdateOperationsInput | string | null
     slug?: StringFieldUpdateOperationsInput | string
     gender?: StringFieldUpdateOperationsInput | string
+    subCategory?: NullableStringFieldUpdateOperationsInput | string | null
     logoUrl?: NullableStringFieldUpdateOperationsInput | string | null
     coverUrl?: NullableStringFieldUpdateOperationsInput | string | null
     description?: NullableStringFieldUpdateOperationsInput | string | null
     phone?: NullableStringFieldUpdateOperationsInput | string | null
     whatsapp?: NullableStringFieldUpdateOperationsInput | string | null
+    instagramUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    facebookUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    websiteUrl?: NullableStringFieldUpdateOperationsInput | string | null
     address?: NullableStringFieldUpdateOperationsInput | string | null
     city?: NullableStringFieldUpdateOperationsInput | string | null
     openTime?: NullableStringFieldUpdateOperationsInput | string | null
@@ -17740,11 +18152,13 @@ export namespace Prisma {
     sortOrder?: IntFieldUpdateOperationsInput | number
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    users?: UserUpdateManyWithoutSalonNestedInput
     services?: ServiceUpdateManyWithoutSalonNestedInput
     staff?: StaffMemberUpdateManyWithoutSalonNestedInput
     appointments?: AppointmentUpdateManyWithoutSalonNestedInput
     gallery?: GalleryImageUpdateManyWithoutSalonNestedInput
     reviews?: ReviewUpdateManyWithoutSalonNestedInput
+    transactions?: TreasuryTransactionUpdateManyWithoutSalonNestedInput
   }
 
   export type SalonUncheckedUpdateInput = {
@@ -17753,11 +18167,15 @@ export namespace Prisma {
     nameAr?: NullableStringFieldUpdateOperationsInput | string | null
     slug?: StringFieldUpdateOperationsInput | string
     gender?: StringFieldUpdateOperationsInput | string
+    subCategory?: NullableStringFieldUpdateOperationsInput | string | null
     logoUrl?: NullableStringFieldUpdateOperationsInput | string | null
     coverUrl?: NullableStringFieldUpdateOperationsInput | string | null
     description?: NullableStringFieldUpdateOperationsInput | string | null
     phone?: NullableStringFieldUpdateOperationsInput | string | null
     whatsapp?: NullableStringFieldUpdateOperationsInput | string | null
+    instagramUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    facebookUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    websiteUrl?: NullableStringFieldUpdateOperationsInput | string | null
     address?: NullableStringFieldUpdateOperationsInput | string | null
     city?: NullableStringFieldUpdateOperationsInput | string | null
     openTime?: NullableStringFieldUpdateOperationsInput | string | null
@@ -17770,11 +18188,13 @@ export namespace Prisma {
     sortOrder?: IntFieldUpdateOperationsInput | number
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    users?: UserUncheckedUpdateManyWithoutSalonNestedInput
     services?: ServiceUncheckedUpdateManyWithoutSalonNestedInput
     staff?: StaffMemberUncheckedUpdateManyWithoutSalonNestedInput
     appointments?: AppointmentUncheckedUpdateManyWithoutSalonNestedInput
     gallery?: GalleryImageUncheckedUpdateManyWithoutSalonNestedInput
     reviews?: ReviewUncheckedUpdateManyWithoutSalonNestedInput
+    transactions?: TreasuryTransactionUncheckedUpdateManyWithoutSalonNestedInput
   }
 
   export type SalonCreateManyInput = {
@@ -17783,11 +18203,15 @@ export namespace Prisma {
     nameAr?: string | null
     slug: string
     gender?: string
+    subCategory?: string | null
     logoUrl?: string | null
     coverUrl?: string | null
     description?: string | null
     phone?: string | null
     whatsapp?: string | null
+    instagramUrl?: string | null
+    facebookUrl?: string | null
+    websiteUrl?: string | null
     address?: string | null
     city?: string | null
     openTime?: string | null
@@ -17808,11 +18232,15 @@ export namespace Prisma {
     nameAr?: NullableStringFieldUpdateOperationsInput | string | null
     slug?: StringFieldUpdateOperationsInput | string
     gender?: StringFieldUpdateOperationsInput | string
+    subCategory?: NullableStringFieldUpdateOperationsInput | string | null
     logoUrl?: NullableStringFieldUpdateOperationsInput | string | null
     coverUrl?: NullableStringFieldUpdateOperationsInput | string | null
     description?: NullableStringFieldUpdateOperationsInput | string | null
     phone?: NullableStringFieldUpdateOperationsInput | string | null
     whatsapp?: NullableStringFieldUpdateOperationsInput | string | null
+    instagramUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    facebookUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    websiteUrl?: NullableStringFieldUpdateOperationsInput | string | null
     address?: NullableStringFieldUpdateOperationsInput | string | null
     city?: NullableStringFieldUpdateOperationsInput | string | null
     openTime?: NullableStringFieldUpdateOperationsInput | string | null
@@ -17833,11 +18261,15 @@ export namespace Prisma {
     nameAr?: NullableStringFieldUpdateOperationsInput | string | null
     slug?: StringFieldUpdateOperationsInput | string
     gender?: StringFieldUpdateOperationsInput | string
+    subCategory?: NullableStringFieldUpdateOperationsInput | string | null
     logoUrl?: NullableStringFieldUpdateOperationsInput | string | null
     coverUrl?: NullableStringFieldUpdateOperationsInput | string | null
     description?: NullableStringFieldUpdateOperationsInput | string | null
     phone?: NullableStringFieldUpdateOperationsInput | string | null
     whatsapp?: NullableStringFieldUpdateOperationsInput | string | null
+    instagramUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    facebookUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    websiteUrl?: NullableStringFieldUpdateOperationsInput | string | null
     address?: NullableStringFieldUpdateOperationsInput | string | null
     city?: NullableStringFieldUpdateOperationsInput | string | null
     openTime?: NullableStringFieldUpdateOperationsInput | string | null
@@ -18660,10 +19092,12 @@ export namespace Prisma {
     paymentMethod?: string
     createdBy?: string
     createdAt?: Date | string
+    salon?: SalonCreateNestedOneWithoutTransactionsInput
   }
 
   export type TreasuryTransactionUncheckedCreateInput = {
     id?: string
+    salonId?: string | null
     type: string
     category: string
     amount: number
@@ -18684,10 +19118,12 @@ export namespace Prisma {
     paymentMethod?: StringFieldUpdateOperationsInput | string
     createdBy?: StringFieldUpdateOperationsInput | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    salon?: SalonUpdateOneWithoutTransactionsNestedInput
   }
 
   export type TreasuryTransactionUncheckedUpdateInput = {
     id?: StringFieldUpdateOperationsInput | string
+    salonId?: NullableStringFieldUpdateOperationsInput | string | null
     type?: StringFieldUpdateOperationsInput | string
     category?: StringFieldUpdateOperationsInput | string
     amount?: FloatFieldUpdateOperationsInput | number
@@ -18700,6 +19136,7 @@ export namespace Prisma {
 
   export type TreasuryTransactionCreateManyInput = {
     id?: string
+    salonId?: string | null
     type: string
     category: string
     amount: number
@@ -18724,6 +19161,7 @@ export namespace Prisma {
 
   export type TreasuryTransactionUncheckedUpdateManyInput = {
     id?: StringFieldUpdateOperationsInput | string
+    salonId?: NullableStringFieldUpdateOperationsInput | string | null
     type?: StringFieldUpdateOperationsInput | string
     category?: StringFieldUpdateOperationsInput | string
     amount?: FloatFieldUpdateOperationsInput | number
@@ -18791,11 +19229,6 @@ export namespace Prisma {
     not?: NestedStringFilter<$PrismaModel> | string
   }
 
-  export type BoolFilter<$PrismaModel = never> = {
-    equals?: boolean | BooleanFieldRefInput<$PrismaModel>
-    not?: NestedBoolFilter<$PrismaModel> | boolean
-  }
-
   export type StringNullableFilter<$PrismaModel = never> = {
     equals?: string | StringFieldRefInput<$PrismaModel> | null
     in?: string[] | ListStringFieldRefInput<$PrismaModel> | null
@@ -18811,6 +19244,11 @@ export namespace Prisma {
     not?: NestedStringNullableFilter<$PrismaModel> | string | null
   }
 
+  export type BoolFilter<$PrismaModel = never> = {
+    equals?: boolean | BooleanFieldRefInput<$PrismaModel>
+    not?: NestedBoolFilter<$PrismaModel> | boolean
+  }
+
   export type DateTimeFilter<$PrismaModel = never> = {
     equals?: Date | string | DateTimeFieldRefInput<$PrismaModel>
     in?: Date[] | string[] | ListDateTimeFieldRefInput<$PrismaModel>
@@ -18820,6 +19258,11 @@ export namespace Prisma {
     gt?: Date | string | DateTimeFieldRefInput<$PrismaModel>
     gte?: Date | string | DateTimeFieldRefInput<$PrismaModel>
     not?: NestedDateTimeFilter<$PrismaModel> | Date | string
+  }
+
+  export type SalonNullableScalarRelationFilter = {
+    is?: SalonWhereInput | null
+    isNot?: SalonWhereInput | null
   }
 
   export type SortOrderInput = {
@@ -18833,7 +19276,9 @@ export namespace Prisma {
     password?: SortOrder
     pinCode?: SortOrder
     name?: SortOrder
+    title?: SortOrder
     role?: SortOrder
+    salonId?: SortOrder
     isActive?: SortOrder
     avatarUrl?: SortOrder
     createdAt?: SortOrder
@@ -18846,7 +19291,9 @@ export namespace Prisma {
     password?: SortOrder
     pinCode?: SortOrder
     name?: SortOrder
+    title?: SortOrder
     role?: SortOrder
+    salonId?: SortOrder
     isActive?: SortOrder
     avatarUrl?: SortOrder
     createdAt?: SortOrder
@@ -18859,7 +19306,9 @@ export namespace Prisma {
     password?: SortOrder
     pinCode?: SortOrder
     name?: SortOrder
+    title?: SortOrder
     role?: SortOrder
+    salonId?: SortOrder
     isActive?: SortOrder
     avatarUrl?: SortOrder
     createdAt?: SortOrder
@@ -18884,14 +19333,6 @@ export namespace Prisma {
     _max?: NestedStringFilter<$PrismaModel>
   }
 
-  export type BoolWithAggregatesFilter<$PrismaModel = never> = {
-    equals?: boolean | BooleanFieldRefInput<$PrismaModel>
-    not?: NestedBoolWithAggregatesFilter<$PrismaModel> | boolean
-    _count?: NestedIntFilter<$PrismaModel>
-    _min?: NestedBoolFilter<$PrismaModel>
-    _max?: NestedBoolFilter<$PrismaModel>
-  }
-
   export type StringNullableWithAggregatesFilter<$PrismaModel = never> = {
     equals?: string | StringFieldRefInput<$PrismaModel> | null
     in?: string[] | ListStringFieldRefInput<$PrismaModel> | null
@@ -18908,6 +19349,14 @@ export namespace Prisma {
     _count?: NestedIntNullableFilter<$PrismaModel>
     _min?: NestedStringNullableFilter<$PrismaModel>
     _max?: NestedStringNullableFilter<$PrismaModel>
+  }
+
+  export type BoolWithAggregatesFilter<$PrismaModel = never> = {
+    equals?: boolean | BooleanFieldRefInput<$PrismaModel>
+    not?: NestedBoolWithAggregatesFilter<$PrismaModel> | boolean
+    _count?: NestedIntFilter<$PrismaModel>
+    _min?: NestedBoolFilter<$PrismaModel>
+    _max?: NestedBoolFilter<$PrismaModel>
   }
 
   export type DateTimeWithAggregatesFilter<$PrismaModel = never> = {
@@ -18946,6 +19395,12 @@ export namespace Prisma {
     not?: NestedIntFilter<$PrismaModel> | number
   }
 
+  export type UserListRelationFilter = {
+    every?: UserWhereInput
+    some?: UserWhereInput
+    none?: UserWhereInput
+  }
+
   export type ServiceListRelationFilter = {
     every?: ServiceWhereInput
     some?: ServiceWhereInput
@@ -18976,6 +19431,16 @@ export namespace Prisma {
     none?: ReviewWhereInput
   }
 
+  export type TreasuryTransactionListRelationFilter = {
+    every?: TreasuryTransactionWhereInput
+    some?: TreasuryTransactionWhereInput
+    none?: TreasuryTransactionWhereInput
+  }
+
+  export type UserOrderByRelationAggregateInput = {
+    _count?: SortOrder
+  }
+
   export type ServiceOrderByRelationAggregateInput = {
     _count?: SortOrder
   }
@@ -18996,17 +19461,25 @@ export namespace Prisma {
     _count?: SortOrder
   }
 
+  export type TreasuryTransactionOrderByRelationAggregateInput = {
+    _count?: SortOrder
+  }
+
   export type SalonCountOrderByAggregateInput = {
     id?: SortOrder
     name?: SortOrder
     nameAr?: SortOrder
     slug?: SortOrder
     gender?: SortOrder
+    subCategory?: SortOrder
     logoUrl?: SortOrder
     coverUrl?: SortOrder
     description?: SortOrder
     phone?: SortOrder
     whatsapp?: SortOrder
+    instagramUrl?: SortOrder
+    facebookUrl?: SortOrder
+    websiteUrl?: SortOrder
     address?: SortOrder
     city?: SortOrder
     openTime?: SortOrder
@@ -19033,11 +19506,15 @@ export namespace Prisma {
     nameAr?: SortOrder
     slug?: SortOrder
     gender?: SortOrder
+    subCategory?: SortOrder
     logoUrl?: SortOrder
     coverUrl?: SortOrder
     description?: SortOrder
     phone?: SortOrder
     whatsapp?: SortOrder
+    instagramUrl?: SortOrder
+    facebookUrl?: SortOrder
+    websiteUrl?: SortOrder
     address?: SortOrder
     city?: SortOrder
     openTime?: SortOrder
@@ -19058,11 +19535,15 @@ export namespace Prisma {
     nameAr?: SortOrder
     slug?: SortOrder
     gender?: SortOrder
+    subCategory?: SortOrder
     logoUrl?: SortOrder
     coverUrl?: SortOrder
     description?: SortOrder
     phone?: SortOrder
     whatsapp?: SortOrder
+    instagramUrl?: SortOrder
+    facebookUrl?: SortOrder
+    websiteUrl?: SortOrder
     address?: SortOrder
     city?: SortOrder
     openTime?: SortOrder
@@ -19590,6 +20071,7 @@ export namespace Prisma {
 
   export type TreasuryTransactionCountOrderByAggregateInput = {
     id?: SortOrder
+    salonId?: SortOrder
     type?: SortOrder
     category?: SortOrder
     amount?: SortOrder
@@ -19606,6 +20088,7 @@ export namespace Prisma {
 
   export type TreasuryTransactionMaxOrderByAggregateInput = {
     id?: SortOrder
+    salonId?: SortOrder
     type?: SortOrder
     category?: SortOrder
     amount?: SortOrder
@@ -19618,6 +20101,7 @@ export namespace Prisma {
 
   export type TreasuryTransactionMinOrderByAggregateInput = {
     id?: SortOrder
+    salonId?: SortOrder
     type?: SortOrder
     category?: SortOrder
     amount?: SortOrder
@@ -19650,20 +20134,43 @@ export namespace Prisma {
     value?: SortOrder
   }
 
-  export type StringFieldUpdateOperationsInput = {
-    set?: string
+  export type SalonCreateNestedOneWithoutUsersInput = {
+    create?: XOR<SalonCreateWithoutUsersInput, SalonUncheckedCreateWithoutUsersInput>
+    connectOrCreate?: SalonCreateOrConnectWithoutUsersInput
+    connect?: SalonWhereUniqueInput
   }
 
-  export type BoolFieldUpdateOperationsInput = {
-    set?: boolean
+  export type StringFieldUpdateOperationsInput = {
+    set?: string
   }
 
   export type NullableStringFieldUpdateOperationsInput = {
     set?: string | null
   }
 
+  export type BoolFieldUpdateOperationsInput = {
+    set?: boolean
+  }
+
   export type DateTimeFieldUpdateOperationsInput = {
     set?: Date | string
+  }
+
+  export type SalonUpdateOneWithoutUsersNestedInput = {
+    create?: XOR<SalonCreateWithoutUsersInput, SalonUncheckedCreateWithoutUsersInput>
+    connectOrCreate?: SalonCreateOrConnectWithoutUsersInput
+    upsert?: SalonUpsertWithoutUsersInput
+    disconnect?: SalonWhereInput | boolean
+    delete?: SalonWhereInput | boolean
+    connect?: SalonWhereUniqueInput
+    update?: XOR<XOR<SalonUpdateToOneWithWhereWithoutUsersInput, SalonUpdateWithoutUsersInput>, SalonUncheckedUpdateWithoutUsersInput>
+  }
+
+  export type UserCreateNestedManyWithoutSalonInput = {
+    create?: XOR<UserCreateWithoutSalonInput, UserUncheckedCreateWithoutSalonInput> | UserCreateWithoutSalonInput[] | UserUncheckedCreateWithoutSalonInput[]
+    connectOrCreate?: UserCreateOrConnectWithoutSalonInput | UserCreateOrConnectWithoutSalonInput[]
+    createMany?: UserCreateManySalonInputEnvelope
+    connect?: UserWhereUniqueInput | UserWhereUniqueInput[]
   }
 
   export type ServiceCreateNestedManyWithoutSalonInput = {
@@ -19701,6 +20208,20 @@ export namespace Prisma {
     connect?: ReviewWhereUniqueInput | ReviewWhereUniqueInput[]
   }
 
+  export type TreasuryTransactionCreateNestedManyWithoutSalonInput = {
+    create?: XOR<TreasuryTransactionCreateWithoutSalonInput, TreasuryTransactionUncheckedCreateWithoutSalonInput> | TreasuryTransactionCreateWithoutSalonInput[] | TreasuryTransactionUncheckedCreateWithoutSalonInput[]
+    connectOrCreate?: TreasuryTransactionCreateOrConnectWithoutSalonInput | TreasuryTransactionCreateOrConnectWithoutSalonInput[]
+    createMany?: TreasuryTransactionCreateManySalonInputEnvelope
+    connect?: TreasuryTransactionWhereUniqueInput | TreasuryTransactionWhereUniqueInput[]
+  }
+
+  export type UserUncheckedCreateNestedManyWithoutSalonInput = {
+    create?: XOR<UserCreateWithoutSalonInput, UserUncheckedCreateWithoutSalonInput> | UserCreateWithoutSalonInput[] | UserUncheckedCreateWithoutSalonInput[]
+    connectOrCreate?: UserCreateOrConnectWithoutSalonInput | UserCreateOrConnectWithoutSalonInput[]
+    createMany?: UserCreateManySalonInputEnvelope
+    connect?: UserWhereUniqueInput | UserWhereUniqueInput[]
+  }
+
   export type ServiceUncheckedCreateNestedManyWithoutSalonInput = {
     create?: XOR<ServiceCreateWithoutSalonInput, ServiceUncheckedCreateWithoutSalonInput> | ServiceCreateWithoutSalonInput[] | ServiceUncheckedCreateWithoutSalonInput[]
     connectOrCreate?: ServiceCreateOrConnectWithoutSalonInput | ServiceCreateOrConnectWithoutSalonInput[]
@@ -19736,6 +20257,13 @@ export namespace Prisma {
     connect?: ReviewWhereUniqueInput | ReviewWhereUniqueInput[]
   }
 
+  export type TreasuryTransactionUncheckedCreateNestedManyWithoutSalonInput = {
+    create?: XOR<TreasuryTransactionCreateWithoutSalonInput, TreasuryTransactionUncheckedCreateWithoutSalonInput> | TreasuryTransactionCreateWithoutSalonInput[] | TreasuryTransactionUncheckedCreateWithoutSalonInput[]
+    connectOrCreate?: TreasuryTransactionCreateOrConnectWithoutSalonInput | TreasuryTransactionCreateOrConnectWithoutSalonInput[]
+    createMany?: TreasuryTransactionCreateManySalonInputEnvelope
+    connect?: TreasuryTransactionWhereUniqueInput | TreasuryTransactionWhereUniqueInput[]
+  }
+
   export type FloatFieldUpdateOperationsInput = {
     set?: number
     increment?: number
@@ -19750,6 +20278,20 @@ export namespace Prisma {
     decrement?: number
     multiply?: number
     divide?: number
+  }
+
+  export type UserUpdateManyWithoutSalonNestedInput = {
+    create?: XOR<UserCreateWithoutSalonInput, UserUncheckedCreateWithoutSalonInput> | UserCreateWithoutSalonInput[] | UserUncheckedCreateWithoutSalonInput[]
+    connectOrCreate?: UserCreateOrConnectWithoutSalonInput | UserCreateOrConnectWithoutSalonInput[]
+    upsert?: UserUpsertWithWhereUniqueWithoutSalonInput | UserUpsertWithWhereUniqueWithoutSalonInput[]
+    createMany?: UserCreateManySalonInputEnvelope
+    set?: UserWhereUniqueInput | UserWhereUniqueInput[]
+    disconnect?: UserWhereUniqueInput | UserWhereUniqueInput[]
+    delete?: UserWhereUniqueInput | UserWhereUniqueInput[]
+    connect?: UserWhereUniqueInput | UserWhereUniqueInput[]
+    update?: UserUpdateWithWhereUniqueWithoutSalonInput | UserUpdateWithWhereUniqueWithoutSalonInput[]
+    updateMany?: UserUpdateManyWithWhereWithoutSalonInput | UserUpdateManyWithWhereWithoutSalonInput[]
+    deleteMany?: UserScalarWhereInput | UserScalarWhereInput[]
   }
 
   export type ServiceUpdateManyWithoutSalonNestedInput = {
@@ -19822,6 +20364,34 @@ export namespace Prisma {
     deleteMany?: ReviewScalarWhereInput | ReviewScalarWhereInput[]
   }
 
+  export type TreasuryTransactionUpdateManyWithoutSalonNestedInput = {
+    create?: XOR<TreasuryTransactionCreateWithoutSalonInput, TreasuryTransactionUncheckedCreateWithoutSalonInput> | TreasuryTransactionCreateWithoutSalonInput[] | TreasuryTransactionUncheckedCreateWithoutSalonInput[]
+    connectOrCreate?: TreasuryTransactionCreateOrConnectWithoutSalonInput | TreasuryTransactionCreateOrConnectWithoutSalonInput[]
+    upsert?: TreasuryTransactionUpsertWithWhereUniqueWithoutSalonInput | TreasuryTransactionUpsertWithWhereUniqueWithoutSalonInput[]
+    createMany?: TreasuryTransactionCreateManySalonInputEnvelope
+    set?: TreasuryTransactionWhereUniqueInput | TreasuryTransactionWhereUniqueInput[]
+    disconnect?: TreasuryTransactionWhereUniqueInput | TreasuryTransactionWhereUniqueInput[]
+    delete?: TreasuryTransactionWhereUniqueInput | TreasuryTransactionWhereUniqueInput[]
+    connect?: TreasuryTransactionWhereUniqueInput | TreasuryTransactionWhereUniqueInput[]
+    update?: TreasuryTransactionUpdateWithWhereUniqueWithoutSalonInput | TreasuryTransactionUpdateWithWhereUniqueWithoutSalonInput[]
+    updateMany?: TreasuryTransactionUpdateManyWithWhereWithoutSalonInput | TreasuryTransactionUpdateManyWithWhereWithoutSalonInput[]
+    deleteMany?: TreasuryTransactionScalarWhereInput | TreasuryTransactionScalarWhereInput[]
+  }
+
+  export type UserUncheckedUpdateManyWithoutSalonNestedInput = {
+    create?: XOR<UserCreateWithoutSalonInput, UserUncheckedCreateWithoutSalonInput> | UserCreateWithoutSalonInput[] | UserUncheckedCreateWithoutSalonInput[]
+    connectOrCreate?: UserCreateOrConnectWithoutSalonInput | UserCreateOrConnectWithoutSalonInput[]
+    upsert?: UserUpsertWithWhereUniqueWithoutSalonInput | UserUpsertWithWhereUniqueWithoutSalonInput[]
+    createMany?: UserCreateManySalonInputEnvelope
+    set?: UserWhereUniqueInput | UserWhereUniqueInput[]
+    disconnect?: UserWhereUniqueInput | UserWhereUniqueInput[]
+    delete?: UserWhereUniqueInput | UserWhereUniqueInput[]
+    connect?: UserWhereUniqueInput | UserWhereUniqueInput[]
+    update?: UserUpdateWithWhereUniqueWithoutSalonInput | UserUpdateWithWhereUniqueWithoutSalonInput[]
+    updateMany?: UserUpdateManyWithWhereWithoutSalonInput | UserUpdateManyWithWhereWithoutSalonInput[]
+    deleteMany?: UserScalarWhereInput | UserScalarWhereInput[]
+  }
+
   export type ServiceUncheckedUpdateManyWithoutSalonNestedInput = {
     create?: XOR<ServiceCreateWithoutSalonInput, ServiceUncheckedCreateWithoutSalonInput> | ServiceCreateWithoutSalonInput[] | ServiceUncheckedCreateWithoutSalonInput[]
     connectOrCreate?: ServiceCreateOrConnectWithoutSalonInput | ServiceCreateOrConnectWithoutSalonInput[]
@@ -19890,6 +20460,20 @@ export namespace Prisma {
     update?: ReviewUpdateWithWhereUniqueWithoutSalonInput | ReviewUpdateWithWhereUniqueWithoutSalonInput[]
     updateMany?: ReviewUpdateManyWithWhereWithoutSalonInput | ReviewUpdateManyWithWhereWithoutSalonInput[]
     deleteMany?: ReviewScalarWhereInput | ReviewScalarWhereInput[]
+  }
+
+  export type TreasuryTransactionUncheckedUpdateManyWithoutSalonNestedInput = {
+    create?: XOR<TreasuryTransactionCreateWithoutSalonInput, TreasuryTransactionUncheckedCreateWithoutSalonInput> | TreasuryTransactionCreateWithoutSalonInput[] | TreasuryTransactionUncheckedCreateWithoutSalonInput[]
+    connectOrCreate?: TreasuryTransactionCreateOrConnectWithoutSalonInput | TreasuryTransactionCreateOrConnectWithoutSalonInput[]
+    upsert?: TreasuryTransactionUpsertWithWhereUniqueWithoutSalonInput | TreasuryTransactionUpsertWithWhereUniqueWithoutSalonInput[]
+    createMany?: TreasuryTransactionCreateManySalonInputEnvelope
+    set?: TreasuryTransactionWhereUniqueInput | TreasuryTransactionWhereUniqueInput[]
+    disconnect?: TreasuryTransactionWhereUniqueInput | TreasuryTransactionWhereUniqueInput[]
+    delete?: TreasuryTransactionWhereUniqueInput | TreasuryTransactionWhereUniqueInput[]
+    connect?: TreasuryTransactionWhereUniqueInput | TreasuryTransactionWhereUniqueInput[]
+    update?: TreasuryTransactionUpdateWithWhereUniqueWithoutSalonInput | TreasuryTransactionUpdateWithWhereUniqueWithoutSalonInput[]
+    updateMany?: TreasuryTransactionUpdateManyWithWhereWithoutSalonInput | TreasuryTransactionUpdateManyWithWhereWithoutSalonInput[]
+    deleteMany?: TreasuryTransactionScalarWhereInput | TreasuryTransactionScalarWhereInput[]
   }
 
   export type SalonCreateNestedOneWithoutServicesInput = {
@@ -20200,6 +20784,22 @@ export namespace Prisma {
     update?: XOR<XOR<SalonUpdateToOneWithWhereWithoutReviewsInput, SalonUpdateWithoutReviewsInput>, SalonUncheckedUpdateWithoutReviewsInput>
   }
 
+  export type SalonCreateNestedOneWithoutTransactionsInput = {
+    create?: XOR<SalonCreateWithoutTransactionsInput, SalonUncheckedCreateWithoutTransactionsInput>
+    connectOrCreate?: SalonCreateOrConnectWithoutTransactionsInput
+    connect?: SalonWhereUniqueInput
+  }
+
+  export type SalonUpdateOneWithoutTransactionsNestedInput = {
+    create?: XOR<SalonCreateWithoutTransactionsInput, SalonUncheckedCreateWithoutTransactionsInput>
+    connectOrCreate?: SalonCreateOrConnectWithoutTransactionsInput
+    upsert?: SalonUpsertWithoutTransactionsInput
+    disconnect?: SalonWhereInput | boolean
+    delete?: SalonWhereInput | boolean
+    connect?: SalonWhereUniqueInput
+    update?: XOR<XOR<SalonUpdateToOneWithWhereWithoutTransactionsInput, SalonUpdateWithoutTransactionsInput>, SalonUncheckedUpdateWithoutTransactionsInput>
+  }
+
   export type NestedStringFilter<$PrismaModel = never> = {
     equals?: string | StringFieldRefInput<$PrismaModel>
     in?: string[] | ListStringFieldRefInput<$PrismaModel>
@@ -20214,11 +20814,6 @@ export namespace Prisma {
     not?: NestedStringFilter<$PrismaModel> | string
   }
 
-  export type NestedBoolFilter<$PrismaModel = never> = {
-    equals?: boolean | BooleanFieldRefInput<$PrismaModel>
-    not?: NestedBoolFilter<$PrismaModel> | boolean
-  }
-
   export type NestedStringNullableFilter<$PrismaModel = never> = {
     equals?: string | StringFieldRefInput<$PrismaModel> | null
     in?: string[] | ListStringFieldRefInput<$PrismaModel> | null
@@ -20231,6 +20826,11 @@ export namespace Prisma {
     startsWith?: string | StringFieldRefInput<$PrismaModel>
     endsWith?: string | StringFieldRefInput<$PrismaModel>
     not?: NestedStringNullableFilter<$PrismaModel> | string | null
+  }
+
+  export type NestedBoolFilter<$PrismaModel = never> = {
+    equals?: boolean | BooleanFieldRefInput<$PrismaModel>
+    not?: NestedBoolFilter<$PrismaModel> | boolean
   }
 
   export type NestedDateTimeFilter<$PrismaModel = never> = {
@@ -20272,14 +20872,6 @@ export namespace Prisma {
     not?: NestedIntFilter<$PrismaModel> | number
   }
 
-  export type NestedBoolWithAggregatesFilter<$PrismaModel = never> = {
-    equals?: boolean | BooleanFieldRefInput<$PrismaModel>
-    not?: NestedBoolWithAggregatesFilter<$PrismaModel> | boolean
-    _count?: NestedIntFilter<$PrismaModel>
-    _min?: NestedBoolFilter<$PrismaModel>
-    _max?: NestedBoolFilter<$PrismaModel>
-  }
-
   export type NestedStringNullableWithAggregatesFilter<$PrismaModel = never> = {
     equals?: string | StringFieldRefInput<$PrismaModel> | null
     in?: string[] | ListStringFieldRefInput<$PrismaModel> | null
@@ -20306,6 +20898,14 @@ export namespace Prisma {
     gt?: number | IntFieldRefInput<$PrismaModel>
     gte?: number | IntFieldRefInput<$PrismaModel>
     not?: NestedIntNullableFilter<$PrismaModel> | number | null
+  }
+
+  export type NestedBoolWithAggregatesFilter<$PrismaModel = never> = {
+    equals?: boolean | BooleanFieldRefInput<$PrismaModel>
+    not?: NestedBoolWithAggregatesFilter<$PrismaModel> | boolean
+    _count?: NestedIntFilter<$PrismaModel>
+    _min?: NestedBoolFilter<$PrismaModel>
+    _max?: NestedBoolFilter<$PrismaModel>
   }
 
   export type NestedDateTimeWithAggregatesFilter<$PrismaModel = never> = {
@@ -20390,6 +20990,200 @@ export namespace Prisma {
     _sum?: NestedFloatNullableFilter<$PrismaModel>
     _min?: NestedFloatNullableFilter<$PrismaModel>
     _max?: NestedFloatNullableFilter<$PrismaModel>
+  }
+
+  export type SalonCreateWithoutUsersInput = {
+    id?: string
+    name: string
+    nameAr?: string | null
+    slug: string
+    gender?: string
+    subCategory?: string | null
+    logoUrl?: string | null
+    coverUrl?: string | null
+    description?: string | null
+    phone?: string | null
+    whatsapp?: string | null
+    instagramUrl?: string | null
+    facebookUrl?: string | null
+    websiteUrl?: string | null
+    address?: string | null
+    city?: string | null
+    openTime?: string | null
+    closeTime?: string | null
+    workDays?: string | null
+    isActive?: boolean
+    isFeatured?: boolean
+    rating?: number
+    reviewCount?: number
+    sortOrder?: number
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    services?: ServiceCreateNestedManyWithoutSalonInput
+    staff?: StaffMemberCreateNestedManyWithoutSalonInput
+    appointments?: AppointmentCreateNestedManyWithoutSalonInput
+    gallery?: GalleryImageCreateNestedManyWithoutSalonInput
+    reviews?: ReviewCreateNestedManyWithoutSalonInput
+    transactions?: TreasuryTransactionCreateNestedManyWithoutSalonInput
+  }
+
+  export type SalonUncheckedCreateWithoutUsersInput = {
+    id?: string
+    name: string
+    nameAr?: string | null
+    slug: string
+    gender?: string
+    subCategory?: string | null
+    logoUrl?: string | null
+    coverUrl?: string | null
+    description?: string | null
+    phone?: string | null
+    whatsapp?: string | null
+    instagramUrl?: string | null
+    facebookUrl?: string | null
+    websiteUrl?: string | null
+    address?: string | null
+    city?: string | null
+    openTime?: string | null
+    closeTime?: string | null
+    workDays?: string | null
+    isActive?: boolean
+    isFeatured?: boolean
+    rating?: number
+    reviewCount?: number
+    sortOrder?: number
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    services?: ServiceUncheckedCreateNestedManyWithoutSalonInput
+    staff?: StaffMemberUncheckedCreateNestedManyWithoutSalonInput
+    appointments?: AppointmentUncheckedCreateNestedManyWithoutSalonInput
+    gallery?: GalleryImageUncheckedCreateNestedManyWithoutSalonInput
+    reviews?: ReviewUncheckedCreateNestedManyWithoutSalonInput
+    transactions?: TreasuryTransactionUncheckedCreateNestedManyWithoutSalonInput
+  }
+
+  export type SalonCreateOrConnectWithoutUsersInput = {
+    where: SalonWhereUniqueInput
+    create: XOR<SalonCreateWithoutUsersInput, SalonUncheckedCreateWithoutUsersInput>
+  }
+
+  export type SalonUpsertWithoutUsersInput = {
+    update: XOR<SalonUpdateWithoutUsersInput, SalonUncheckedUpdateWithoutUsersInput>
+    create: XOR<SalonCreateWithoutUsersInput, SalonUncheckedCreateWithoutUsersInput>
+    where?: SalonWhereInput
+  }
+
+  export type SalonUpdateToOneWithWhereWithoutUsersInput = {
+    where?: SalonWhereInput
+    data: XOR<SalonUpdateWithoutUsersInput, SalonUncheckedUpdateWithoutUsersInput>
+  }
+
+  export type SalonUpdateWithoutUsersInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    nameAr?: NullableStringFieldUpdateOperationsInput | string | null
+    slug?: StringFieldUpdateOperationsInput | string
+    gender?: StringFieldUpdateOperationsInput | string
+    subCategory?: NullableStringFieldUpdateOperationsInput | string | null
+    logoUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    coverUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    description?: NullableStringFieldUpdateOperationsInput | string | null
+    phone?: NullableStringFieldUpdateOperationsInput | string | null
+    whatsapp?: NullableStringFieldUpdateOperationsInput | string | null
+    instagramUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    facebookUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    websiteUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    address?: NullableStringFieldUpdateOperationsInput | string | null
+    city?: NullableStringFieldUpdateOperationsInput | string | null
+    openTime?: NullableStringFieldUpdateOperationsInput | string | null
+    closeTime?: NullableStringFieldUpdateOperationsInput | string | null
+    workDays?: NullableStringFieldUpdateOperationsInput | string | null
+    isActive?: BoolFieldUpdateOperationsInput | boolean
+    isFeatured?: BoolFieldUpdateOperationsInput | boolean
+    rating?: FloatFieldUpdateOperationsInput | number
+    reviewCount?: IntFieldUpdateOperationsInput | number
+    sortOrder?: IntFieldUpdateOperationsInput | number
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    services?: ServiceUpdateManyWithoutSalonNestedInput
+    staff?: StaffMemberUpdateManyWithoutSalonNestedInput
+    appointments?: AppointmentUpdateManyWithoutSalonNestedInput
+    gallery?: GalleryImageUpdateManyWithoutSalonNestedInput
+    reviews?: ReviewUpdateManyWithoutSalonNestedInput
+    transactions?: TreasuryTransactionUpdateManyWithoutSalonNestedInput
+  }
+
+  export type SalonUncheckedUpdateWithoutUsersInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    nameAr?: NullableStringFieldUpdateOperationsInput | string | null
+    slug?: StringFieldUpdateOperationsInput | string
+    gender?: StringFieldUpdateOperationsInput | string
+    subCategory?: NullableStringFieldUpdateOperationsInput | string | null
+    logoUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    coverUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    description?: NullableStringFieldUpdateOperationsInput | string | null
+    phone?: NullableStringFieldUpdateOperationsInput | string | null
+    whatsapp?: NullableStringFieldUpdateOperationsInput | string | null
+    instagramUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    facebookUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    websiteUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    address?: NullableStringFieldUpdateOperationsInput | string | null
+    city?: NullableStringFieldUpdateOperationsInput | string | null
+    openTime?: NullableStringFieldUpdateOperationsInput | string | null
+    closeTime?: NullableStringFieldUpdateOperationsInput | string | null
+    workDays?: NullableStringFieldUpdateOperationsInput | string | null
+    isActive?: BoolFieldUpdateOperationsInput | boolean
+    isFeatured?: BoolFieldUpdateOperationsInput | boolean
+    rating?: FloatFieldUpdateOperationsInput | number
+    reviewCount?: IntFieldUpdateOperationsInput | number
+    sortOrder?: IntFieldUpdateOperationsInput | number
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    services?: ServiceUncheckedUpdateManyWithoutSalonNestedInput
+    staff?: StaffMemberUncheckedUpdateManyWithoutSalonNestedInput
+    appointments?: AppointmentUncheckedUpdateManyWithoutSalonNestedInput
+    gallery?: GalleryImageUncheckedUpdateManyWithoutSalonNestedInput
+    reviews?: ReviewUncheckedUpdateManyWithoutSalonNestedInput
+    transactions?: TreasuryTransactionUncheckedUpdateManyWithoutSalonNestedInput
+  }
+
+  export type UserCreateWithoutSalonInput = {
+    id?: string
+    username: string
+    password: string
+    pinCode: string
+    name: string
+    title?: string | null
+    role?: string
+    isActive?: boolean
+    avatarUrl?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type UserUncheckedCreateWithoutSalonInput = {
+    id?: string
+    username: string
+    password: string
+    pinCode: string
+    name: string
+    title?: string | null
+    role?: string
+    isActive?: boolean
+    avatarUrl?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type UserCreateOrConnectWithoutSalonInput = {
+    where: UserWhereUniqueInput
+    create: XOR<UserCreateWithoutSalonInput, UserUncheckedCreateWithoutSalonInput>
+  }
+
+  export type UserCreateManySalonInputEnvelope = {
+    data: UserCreateManySalonInput | UserCreateManySalonInput[]
+    skipDuplicates?: boolean
   }
 
   export type ServiceCreateWithoutSalonInput = {
@@ -20596,6 +21390,74 @@ export namespace Prisma {
     skipDuplicates?: boolean
   }
 
+  export type TreasuryTransactionCreateWithoutSalonInput = {
+    id?: string
+    type: string
+    category: string
+    amount: number
+    description: string
+    reference?: string | null
+    paymentMethod?: string
+    createdBy?: string
+    createdAt?: Date | string
+  }
+
+  export type TreasuryTransactionUncheckedCreateWithoutSalonInput = {
+    id?: string
+    type: string
+    category: string
+    amount: number
+    description: string
+    reference?: string | null
+    paymentMethod?: string
+    createdBy?: string
+    createdAt?: Date | string
+  }
+
+  export type TreasuryTransactionCreateOrConnectWithoutSalonInput = {
+    where: TreasuryTransactionWhereUniqueInput
+    create: XOR<TreasuryTransactionCreateWithoutSalonInput, TreasuryTransactionUncheckedCreateWithoutSalonInput>
+  }
+
+  export type TreasuryTransactionCreateManySalonInputEnvelope = {
+    data: TreasuryTransactionCreateManySalonInput | TreasuryTransactionCreateManySalonInput[]
+    skipDuplicates?: boolean
+  }
+
+  export type UserUpsertWithWhereUniqueWithoutSalonInput = {
+    where: UserWhereUniqueInput
+    update: XOR<UserUpdateWithoutSalonInput, UserUncheckedUpdateWithoutSalonInput>
+    create: XOR<UserCreateWithoutSalonInput, UserUncheckedCreateWithoutSalonInput>
+  }
+
+  export type UserUpdateWithWhereUniqueWithoutSalonInput = {
+    where: UserWhereUniqueInput
+    data: XOR<UserUpdateWithoutSalonInput, UserUncheckedUpdateWithoutSalonInput>
+  }
+
+  export type UserUpdateManyWithWhereWithoutSalonInput = {
+    where: UserScalarWhereInput
+    data: XOR<UserUpdateManyMutationInput, UserUncheckedUpdateManyWithoutSalonInput>
+  }
+
+  export type UserScalarWhereInput = {
+    AND?: UserScalarWhereInput | UserScalarWhereInput[]
+    OR?: UserScalarWhereInput[]
+    NOT?: UserScalarWhereInput | UserScalarWhereInput[]
+    id?: StringFilter<"User"> | string
+    username?: StringFilter<"User"> | string
+    password?: StringFilter<"User"> | string
+    pinCode?: StringFilter<"User"> | string
+    name?: StringFilter<"User"> | string
+    title?: StringNullableFilter<"User"> | string | null
+    role?: StringFilter<"User"> | string
+    salonId?: StringNullableFilter<"User"> | string | null
+    isActive?: BoolFilter<"User"> | boolean
+    avatarUrl?: StringNullableFilter<"User"> | string | null
+    createdAt?: DateTimeFilter<"User"> | Date | string
+    updatedAt?: DateTimeFilter<"User"> | Date | string
+  }
+
   export type ServiceUpsertWithWhereUniqueWithoutSalonInput = {
     where: ServiceWhereUniqueInput
     update: XOR<ServiceUpdateWithoutSalonInput, ServiceUncheckedUpdateWithoutSalonInput>
@@ -20770,17 +21632,53 @@ export namespace Prisma {
     createdAt?: DateTimeFilter<"Review"> | Date | string
   }
 
+  export type TreasuryTransactionUpsertWithWhereUniqueWithoutSalonInput = {
+    where: TreasuryTransactionWhereUniqueInput
+    update: XOR<TreasuryTransactionUpdateWithoutSalonInput, TreasuryTransactionUncheckedUpdateWithoutSalonInput>
+    create: XOR<TreasuryTransactionCreateWithoutSalonInput, TreasuryTransactionUncheckedCreateWithoutSalonInput>
+  }
+
+  export type TreasuryTransactionUpdateWithWhereUniqueWithoutSalonInput = {
+    where: TreasuryTransactionWhereUniqueInput
+    data: XOR<TreasuryTransactionUpdateWithoutSalonInput, TreasuryTransactionUncheckedUpdateWithoutSalonInput>
+  }
+
+  export type TreasuryTransactionUpdateManyWithWhereWithoutSalonInput = {
+    where: TreasuryTransactionScalarWhereInput
+    data: XOR<TreasuryTransactionUpdateManyMutationInput, TreasuryTransactionUncheckedUpdateManyWithoutSalonInput>
+  }
+
+  export type TreasuryTransactionScalarWhereInput = {
+    AND?: TreasuryTransactionScalarWhereInput | TreasuryTransactionScalarWhereInput[]
+    OR?: TreasuryTransactionScalarWhereInput[]
+    NOT?: TreasuryTransactionScalarWhereInput | TreasuryTransactionScalarWhereInput[]
+    id?: StringFilter<"TreasuryTransaction"> | string
+    salonId?: StringNullableFilter<"TreasuryTransaction"> | string | null
+    type?: StringFilter<"TreasuryTransaction"> | string
+    category?: StringFilter<"TreasuryTransaction"> | string
+    amount?: FloatFilter<"TreasuryTransaction"> | number
+    description?: StringFilter<"TreasuryTransaction"> | string
+    reference?: StringNullableFilter<"TreasuryTransaction"> | string | null
+    paymentMethod?: StringFilter<"TreasuryTransaction"> | string
+    createdBy?: StringFilter<"TreasuryTransaction"> | string
+    createdAt?: DateTimeFilter<"TreasuryTransaction"> | Date | string
+  }
+
   export type SalonCreateWithoutServicesInput = {
     id?: string
     name: string
     nameAr?: string | null
     slug: string
     gender?: string
+    subCategory?: string | null
     logoUrl?: string | null
     coverUrl?: string | null
     description?: string | null
     phone?: string | null
     whatsapp?: string | null
+    instagramUrl?: string | null
+    facebookUrl?: string | null
+    websiteUrl?: string | null
     address?: string | null
     city?: string | null
     openTime?: string | null
@@ -20793,10 +21691,12 @@ export namespace Prisma {
     sortOrder?: number
     createdAt?: Date | string
     updatedAt?: Date | string
+    users?: UserCreateNestedManyWithoutSalonInput
     staff?: StaffMemberCreateNestedManyWithoutSalonInput
     appointments?: AppointmentCreateNestedManyWithoutSalonInput
     gallery?: GalleryImageCreateNestedManyWithoutSalonInput
     reviews?: ReviewCreateNestedManyWithoutSalonInput
+    transactions?: TreasuryTransactionCreateNestedManyWithoutSalonInput
   }
 
   export type SalonUncheckedCreateWithoutServicesInput = {
@@ -20805,11 +21705,15 @@ export namespace Prisma {
     nameAr?: string | null
     slug: string
     gender?: string
+    subCategory?: string | null
     logoUrl?: string | null
     coverUrl?: string | null
     description?: string | null
     phone?: string | null
     whatsapp?: string | null
+    instagramUrl?: string | null
+    facebookUrl?: string | null
+    websiteUrl?: string | null
     address?: string | null
     city?: string | null
     openTime?: string | null
@@ -20822,10 +21726,12 @@ export namespace Prisma {
     sortOrder?: number
     createdAt?: Date | string
     updatedAt?: Date | string
+    users?: UserUncheckedCreateNestedManyWithoutSalonInput
     staff?: StaffMemberUncheckedCreateNestedManyWithoutSalonInput
     appointments?: AppointmentUncheckedCreateNestedManyWithoutSalonInput
     gallery?: GalleryImageUncheckedCreateNestedManyWithoutSalonInput
     reviews?: ReviewUncheckedCreateNestedManyWithoutSalonInput
+    transactions?: TreasuryTransactionUncheckedCreateNestedManyWithoutSalonInput
   }
 
   export type SalonCreateOrConnectWithoutServicesInput = {
@@ -20880,11 +21786,15 @@ export namespace Prisma {
     nameAr?: NullableStringFieldUpdateOperationsInput | string | null
     slug?: StringFieldUpdateOperationsInput | string
     gender?: StringFieldUpdateOperationsInput | string
+    subCategory?: NullableStringFieldUpdateOperationsInput | string | null
     logoUrl?: NullableStringFieldUpdateOperationsInput | string | null
     coverUrl?: NullableStringFieldUpdateOperationsInput | string | null
     description?: NullableStringFieldUpdateOperationsInput | string | null
     phone?: NullableStringFieldUpdateOperationsInput | string | null
     whatsapp?: NullableStringFieldUpdateOperationsInput | string | null
+    instagramUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    facebookUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    websiteUrl?: NullableStringFieldUpdateOperationsInput | string | null
     address?: NullableStringFieldUpdateOperationsInput | string | null
     city?: NullableStringFieldUpdateOperationsInput | string | null
     openTime?: NullableStringFieldUpdateOperationsInput | string | null
@@ -20897,10 +21807,12 @@ export namespace Prisma {
     sortOrder?: IntFieldUpdateOperationsInput | number
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    users?: UserUpdateManyWithoutSalonNestedInput
     staff?: StaffMemberUpdateManyWithoutSalonNestedInput
     appointments?: AppointmentUpdateManyWithoutSalonNestedInput
     gallery?: GalleryImageUpdateManyWithoutSalonNestedInput
     reviews?: ReviewUpdateManyWithoutSalonNestedInput
+    transactions?: TreasuryTransactionUpdateManyWithoutSalonNestedInput
   }
 
   export type SalonUncheckedUpdateWithoutServicesInput = {
@@ -20909,11 +21821,15 @@ export namespace Prisma {
     nameAr?: NullableStringFieldUpdateOperationsInput | string | null
     slug?: StringFieldUpdateOperationsInput | string
     gender?: StringFieldUpdateOperationsInput | string
+    subCategory?: NullableStringFieldUpdateOperationsInput | string | null
     logoUrl?: NullableStringFieldUpdateOperationsInput | string | null
     coverUrl?: NullableStringFieldUpdateOperationsInput | string | null
     description?: NullableStringFieldUpdateOperationsInput | string | null
     phone?: NullableStringFieldUpdateOperationsInput | string | null
     whatsapp?: NullableStringFieldUpdateOperationsInput | string | null
+    instagramUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    facebookUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    websiteUrl?: NullableStringFieldUpdateOperationsInput | string | null
     address?: NullableStringFieldUpdateOperationsInput | string | null
     city?: NullableStringFieldUpdateOperationsInput | string | null
     openTime?: NullableStringFieldUpdateOperationsInput | string | null
@@ -20926,10 +21842,12 @@ export namespace Prisma {
     sortOrder?: IntFieldUpdateOperationsInput | number
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    users?: UserUncheckedUpdateManyWithoutSalonNestedInput
     staff?: StaffMemberUncheckedUpdateManyWithoutSalonNestedInput
     appointments?: AppointmentUncheckedUpdateManyWithoutSalonNestedInput
     gallery?: GalleryImageUncheckedUpdateManyWithoutSalonNestedInput
     reviews?: ReviewUncheckedUpdateManyWithoutSalonNestedInput
+    transactions?: TreasuryTransactionUncheckedUpdateManyWithoutSalonNestedInput
   }
 
   export type AppointmentItemUpsertWithWhereUniqueWithoutServiceInput = {
@@ -20968,11 +21886,15 @@ export namespace Prisma {
     nameAr?: string | null
     slug: string
     gender?: string
+    subCategory?: string | null
     logoUrl?: string | null
     coverUrl?: string | null
     description?: string | null
     phone?: string | null
     whatsapp?: string | null
+    instagramUrl?: string | null
+    facebookUrl?: string | null
+    websiteUrl?: string | null
     address?: string | null
     city?: string | null
     openTime?: string | null
@@ -20985,10 +21907,12 @@ export namespace Prisma {
     sortOrder?: number
     createdAt?: Date | string
     updatedAt?: Date | string
+    users?: UserCreateNestedManyWithoutSalonInput
     services?: ServiceCreateNestedManyWithoutSalonInput
     appointments?: AppointmentCreateNestedManyWithoutSalonInput
     gallery?: GalleryImageCreateNestedManyWithoutSalonInput
     reviews?: ReviewCreateNestedManyWithoutSalonInput
+    transactions?: TreasuryTransactionCreateNestedManyWithoutSalonInput
   }
 
   export type SalonUncheckedCreateWithoutStaffInput = {
@@ -20997,11 +21921,15 @@ export namespace Prisma {
     nameAr?: string | null
     slug: string
     gender?: string
+    subCategory?: string | null
     logoUrl?: string | null
     coverUrl?: string | null
     description?: string | null
     phone?: string | null
     whatsapp?: string | null
+    instagramUrl?: string | null
+    facebookUrl?: string | null
+    websiteUrl?: string | null
     address?: string | null
     city?: string | null
     openTime?: string | null
@@ -21014,10 +21942,12 @@ export namespace Prisma {
     sortOrder?: number
     createdAt?: Date | string
     updatedAt?: Date | string
+    users?: UserUncheckedCreateNestedManyWithoutSalonInput
     services?: ServiceUncheckedCreateNestedManyWithoutSalonInput
     appointments?: AppointmentUncheckedCreateNestedManyWithoutSalonInput
     gallery?: GalleryImageUncheckedCreateNestedManyWithoutSalonInput
     reviews?: ReviewUncheckedCreateNestedManyWithoutSalonInput
+    transactions?: TreasuryTransactionUncheckedCreateNestedManyWithoutSalonInput
   }
 
   export type SalonCreateOrConnectWithoutStaffInput = {
@@ -21072,11 +22002,15 @@ export namespace Prisma {
     nameAr?: NullableStringFieldUpdateOperationsInput | string | null
     slug?: StringFieldUpdateOperationsInput | string
     gender?: StringFieldUpdateOperationsInput | string
+    subCategory?: NullableStringFieldUpdateOperationsInput | string | null
     logoUrl?: NullableStringFieldUpdateOperationsInput | string | null
     coverUrl?: NullableStringFieldUpdateOperationsInput | string | null
     description?: NullableStringFieldUpdateOperationsInput | string | null
     phone?: NullableStringFieldUpdateOperationsInput | string | null
     whatsapp?: NullableStringFieldUpdateOperationsInput | string | null
+    instagramUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    facebookUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    websiteUrl?: NullableStringFieldUpdateOperationsInput | string | null
     address?: NullableStringFieldUpdateOperationsInput | string | null
     city?: NullableStringFieldUpdateOperationsInput | string | null
     openTime?: NullableStringFieldUpdateOperationsInput | string | null
@@ -21089,10 +22023,12 @@ export namespace Prisma {
     sortOrder?: IntFieldUpdateOperationsInput | number
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    users?: UserUpdateManyWithoutSalonNestedInput
     services?: ServiceUpdateManyWithoutSalonNestedInput
     appointments?: AppointmentUpdateManyWithoutSalonNestedInput
     gallery?: GalleryImageUpdateManyWithoutSalonNestedInput
     reviews?: ReviewUpdateManyWithoutSalonNestedInput
+    transactions?: TreasuryTransactionUpdateManyWithoutSalonNestedInput
   }
 
   export type SalonUncheckedUpdateWithoutStaffInput = {
@@ -21101,11 +22037,15 @@ export namespace Prisma {
     nameAr?: NullableStringFieldUpdateOperationsInput | string | null
     slug?: StringFieldUpdateOperationsInput | string
     gender?: StringFieldUpdateOperationsInput | string
+    subCategory?: NullableStringFieldUpdateOperationsInput | string | null
     logoUrl?: NullableStringFieldUpdateOperationsInput | string | null
     coverUrl?: NullableStringFieldUpdateOperationsInput | string | null
     description?: NullableStringFieldUpdateOperationsInput | string | null
     phone?: NullableStringFieldUpdateOperationsInput | string | null
     whatsapp?: NullableStringFieldUpdateOperationsInput | string | null
+    instagramUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    facebookUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    websiteUrl?: NullableStringFieldUpdateOperationsInput | string | null
     address?: NullableStringFieldUpdateOperationsInput | string | null
     city?: NullableStringFieldUpdateOperationsInput | string | null
     openTime?: NullableStringFieldUpdateOperationsInput | string | null
@@ -21118,10 +22058,12 @@ export namespace Prisma {
     sortOrder?: IntFieldUpdateOperationsInput | number
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    users?: UserUncheckedUpdateManyWithoutSalonNestedInput
     services?: ServiceUncheckedUpdateManyWithoutSalonNestedInput
     appointments?: AppointmentUncheckedUpdateManyWithoutSalonNestedInput
     gallery?: GalleryImageUncheckedUpdateManyWithoutSalonNestedInput
     reviews?: ReviewUncheckedUpdateManyWithoutSalonNestedInput
+    transactions?: TreasuryTransactionUncheckedUpdateManyWithoutSalonNestedInput
   }
 
   export type AppointmentItemUpsertWithWhereUniqueWithoutStaffInput = {
@@ -21216,11 +22158,15 @@ export namespace Prisma {
     nameAr?: string | null
     slug: string
     gender?: string
+    subCategory?: string | null
     logoUrl?: string | null
     coverUrl?: string | null
     description?: string | null
     phone?: string | null
     whatsapp?: string | null
+    instagramUrl?: string | null
+    facebookUrl?: string | null
+    websiteUrl?: string | null
     address?: string | null
     city?: string | null
     openTime?: string | null
@@ -21233,10 +22179,12 @@ export namespace Prisma {
     sortOrder?: number
     createdAt?: Date | string
     updatedAt?: Date | string
+    users?: UserCreateNestedManyWithoutSalonInput
     services?: ServiceCreateNestedManyWithoutSalonInput
     staff?: StaffMemberCreateNestedManyWithoutSalonInput
     gallery?: GalleryImageCreateNestedManyWithoutSalonInput
     reviews?: ReviewCreateNestedManyWithoutSalonInput
+    transactions?: TreasuryTransactionCreateNestedManyWithoutSalonInput
   }
 
   export type SalonUncheckedCreateWithoutAppointmentsInput = {
@@ -21245,11 +22193,15 @@ export namespace Prisma {
     nameAr?: string | null
     slug: string
     gender?: string
+    subCategory?: string | null
     logoUrl?: string | null
     coverUrl?: string | null
     description?: string | null
     phone?: string | null
     whatsapp?: string | null
+    instagramUrl?: string | null
+    facebookUrl?: string | null
+    websiteUrl?: string | null
     address?: string | null
     city?: string | null
     openTime?: string | null
@@ -21262,10 +22214,12 @@ export namespace Prisma {
     sortOrder?: number
     createdAt?: Date | string
     updatedAt?: Date | string
+    users?: UserUncheckedCreateNestedManyWithoutSalonInput
     services?: ServiceUncheckedCreateNestedManyWithoutSalonInput
     staff?: StaffMemberUncheckedCreateNestedManyWithoutSalonInput
     gallery?: GalleryImageUncheckedCreateNestedManyWithoutSalonInput
     reviews?: ReviewUncheckedCreateNestedManyWithoutSalonInput
+    transactions?: TreasuryTransactionUncheckedCreateNestedManyWithoutSalonInput
   }
 
   export type SalonCreateOrConnectWithoutAppointmentsInput = {
@@ -21351,11 +22305,15 @@ export namespace Prisma {
     nameAr?: NullableStringFieldUpdateOperationsInput | string | null
     slug?: StringFieldUpdateOperationsInput | string
     gender?: StringFieldUpdateOperationsInput | string
+    subCategory?: NullableStringFieldUpdateOperationsInput | string | null
     logoUrl?: NullableStringFieldUpdateOperationsInput | string | null
     coverUrl?: NullableStringFieldUpdateOperationsInput | string | null
     description?: NullableStringFieldUpdateOperationsInput | string | null
     phone?: NullableStringFieldUpdateOperationsInput | string | null
     whatsapp?: NullableStringFieldUpdateOperationsInput | string | null
+    instagramUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    facebookUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    websiteUrl?: NullableStringFieldUpdateOperationsInput | string | null
     address?: NullableStringFieldUpdateOperationsInput | string | null
     city?: NullableStringFieldUpdateOperationsInput | string | null
     openTime?: NullableStringFieldUpdateOperationsInput | string | null
@@ -21368,10 +22326,12 @@ export namespace Prisma {
     sortOrder?: IntFieldUpdateOperationsInput | number
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    users?: UserUpdateManyWithoutSalonNestedInput
     services?: ServiceUpdateManyWithoutSalonNestedInput
     staff?: StaffMemberUpdateManyWithoutSalonNestedInput
     gallery?: GalleryImageUpdateManyWithoutSalonNestedInput
     reviews?: ReviewUpdateManyWithoutSalonNestedInput
+    transactions?: TreasuryTransactionUpdateManyWithoutSalonNestedInput
   }
 
   export type SalonUncheckedUpdateWithoutAppointmentsInput = {
@@ -21380,11 +22340,15 @@ export namespace Prisma {
     nameAr?: NullableStringFieldUpdateOperationsInput | string | null
     slug?: StringFieldUpdateOperationsInput | string
     gender?: StringFieldUpdateOperationsInput | string
+    subCategory?: NullableStringFieldUpdateOperationsInput | string | null
     logoUrl?: NullableStringFieldUpdateOperationsInput | string | null
     coverUrl?: NullableStringFieldUpdateOperationsInput | string | null
     description?: NullableStringFieldUpdateOperationsInput | string | null
     phone?: NullableStringFieldUpdateOperationsInput | string | null
     whatsapp?: NullableStringFieldUpdateOperationsInput | string | null
+    instagramUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    facebookUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    websiteUrl?: NullableStringFieldUpdateOperationsInput | string | null
     address?: NullableStringFieldUpdateOperationsInput | string | null
     city?: NullableStringFieldUpdateOperationsInput | string | null
     openTime?: NullableStringFieldUpdateOperationsInput | string | null
@@ -21397,10 +22361,12 @@ export namespace Prisma {
     sortOrder?: IntFieldUpdateOperationsInput | number
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    users?: UserUncheckedUpdateManyWithoutSalonNestedInput
     services?: ServiceUncheckedUpdateManyWithoutSalonNestedInput
     staff?: StaffMemberUncheckedUpdateManyWithoutSalonNestedInput
     gallery?: GalleryImageUncheckedUpdateManyWithoutSalonNestedInput
     reviews?: ReviewUncheckedUpdateManyWithoutSalonNestedInput
+    transactions?: TreasuryTransactionUncheckedUpdateManyWithoutSalonNestedInput
   }
 
   export type CustomerUpsertWithoutAppointmentsInput = {
@@ -21742,11 +22708,15 @@ export namespace Prisma {
     nameAr?: string | null
     slug: string
     gender?: string
+    subCategory?: string | null
     logoUrl?: string | null
     coverUrl?: string | null
     description?: string | null
     phone?: string | null
     whatsapp?: string | null
+    instagramUrl?: string | null
+    facebookUrl?: string | null
+    websiteUrl?: string | null
     address?: string | null
     city?: string | null
     openTime?: string | null
@@ -21759,10 +22729,12 @@ export namespace Prisma {
     sortOrder?: number
     createdAt?: Date | string
     updatedAt?: Date | string
+    users?: UserCreateNestedManyWithoutSalonInput
     services?: ServiceCreateNestedManyWithoutSalonInput
     staff?: StaffMemberCreateNestedManyWithoutSalonInput
     appointments?: AppointmentCreateNestedManyWithoutSalonInput
     reviews?: ReviewCreateNestedManyWithoutSalonInput
+    transactions?: TreasuryTransactionCreateNestedManyWithoutSalonInput
   }
 
   export type SalonUncheckedCreateWithoutGalleryInput = {
@@ -21771,11 +22743,15 @@ export namespace Prisma {
     nameAr?: string | null
     slug: string
     gender?: string
+    subCategory?: string | null
     logoUrl?: string | null
     coverUrl?: string | null
     description?: string | null
     phone?: string | null
     whatsapp?: string | null
+    instagramUrl?: string | null
+    facebookUrl?: string | null
+    websiteUrl?: string | null
     address?: string | null
     city?: string | null
     openTime?: string | null
@@ -21788,10 +22764,12 @@ export namespace Prisma {
     sortOrder?: number
     createdAt?: Date | string
     updatedAt?: Date | string
+    users?: UserUncheckedCreateNestedManyWithoutSalonInput
     services?: ServiceUncheckedCreateNestedManyWithoutSalonInput
     staff?: StaffMemberUncheckedCreateNestedManyWithoutSalonInput
     appointments?: AppointmentUncheckedCreateNestedManyWithoutSalonInput
     reviews?: ReviewUncheckedCreateNestedManyWithoutSalonInput
+    transactions?: TreasuryTransactionUncheckedCreateNestedManyWithoutSalonInput
   }
 
   export type SalonCreateOrConnectWithoutGalleryInput = {
@@ -21816,11 +22794,15 @@ export namespace Prisma {
     nameAr?: NullableStringFieldUpdateOperationsInput | string | null
     slug?: StringFieldUpdateOperationsInput | string
     gender?: StringFieldUpdateOperationsInput | string
+    subCategory?: NullableStringFieldUpdateOperationsInput | string | null
     logoUrl?: NullableStringFieldUpdateOperationsInput | string | null
     coverUrl?: NullableStringFieldUpdateOperationsInput | string | null
     description?: NullableStringFieldUpdateOperationsInput | string | null
     phone?: NullableStringFieldUpdateOperationsInput | string | null
     whatsapp?: NullableStringFieldUpdateOperationsInput | string | null
+    instagramUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    facebookUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    websiteUrl?: NullableStringFieldUpdateOperationsInput | string | null
     address?: NullableStringFieldUpdateOperationsInput | string | null
     city?: NullableStringFieldUpdateOperationsInput | string | null
     openTime?: NullableStringFieldUpdateOperationsInput | string | null
@@ -21833,10 +22815,12 @@ export namespace Prisma {
     sortOrder?: IntFieldUpdateOperationsInput | number
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    users?: UserUpdateManyWithoutSalonNestedInput
     services?: ServiceUpdateManyWithoutSalonNestedInput
     staff?: StaffMemberUpdateManyWithoutSalonNestedInput
     appointments?: AppointmentUpdateManyWithoutSalonNestedInput
     reviews?: ReviewUpdateManyWithoutSalonNestedInput
+    transactions?: TreasuryTransactionUpdateManyWithoutSalonNestedInput
   }
 
   export type SalonUncheckedUpdateWithoutGalleryInput = {
@@ -21845,11 +22829,15 @@ export namespace Prisma {
     nameAr?: NullableStringFieldUpdateOperationsInput | string | null
     slug?: StringFieldUpdateOperationsInput | string
     gender?: StringFieldUpdateOperationsInput | string
+    subCategory?: NullableStringFieldUpdateOperationsInput | string | null
     logoUrl?: NullableStringFieldUpdateOperationsInput | string | null
     coverUrl?: NullableStringFieldUpdateOperationsInput | string | null
     description?: NullableStringFieldUpdateOperationsInput | string | null
     phone?: NullableStringFieldUpdateOperationsInput | string | null
     whatsapp?: NullableStringFieldUpdateOperationsInput | string | null
+    instagramUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    facebookUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    websiteUrl?: NullableStringFieldUpdateOperationsInput | string | null
     address?: NullableStringFieldUpdateOperationsInput | string | null
     city?: NullableStringFieldUpdateOperationsInput | string | null
     openTime?: NullableStringFieldUpdateOperationsInput | string | null
@@ -21862,10 +22850,12 @@ export namespace Prisma {
     sortOrder?: IntFieldUpdateOperationsInput | number
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    users?: UserUncheckedUpdateManyWithoutSalonNestedInput
     services?: ServiceUncheckedUpdateManyWithoutSalonNestedInput
     staff?: StaffMemberUncheckedUpdateManyWithoutSalonNestedInput
     appointments?: AppointmentUncheckedUpdateManyWithoutSalonNestedInput
     reviews?: ReviewUncheckedUpdateManyWithoutSalonNestedInput
+    transactions?: TreasuryTransactionUncheckedUpdateManyWithoutSalonNestedInput
   }
 
   export type SalonCreateWithoutReviewsInput = {
@@ -21874,11 +22864,15 @@ export namespace Prisma {
     nameAr?: string | null
     slug: string
     gender?: string
+    subCategory?: string | null
     logoUrl?: string | null
     coverUrl?: string | null
     description?: string | null
     phone?: string | null
     whatsapp?: string | null
+    instagramUrl?: string | null
+    facebookUrl?: string | null
+    websiteUrl?: string | null
     address?: string | null
     city?: string | null
     openTime?: string | null
@@ -21891,10 +22885,12 @@ export namespace Prisma {
     sortOrder?: number
     createdAt?: Date | string
     updatedAt?: Date | string
+    users?: UserCreateNestedManyWithoutSalonInput
     services?: ServiceCreateNestedManyWithoutSalonInput
     staff?: StaffMemberCreateNestedManyWithoutSalonInput
     appointments?: AppointmentCreateNestedManyWithoutSalonInput
     gallery?: GalleryImageCreateNestedManyWithoutSalonInput
+    transactions?: TreasuryTransactionCreateNestedManyWithoutSalonInput
   }
 
   export type SalonUncheckedCreateWithoutReviewsInput = {
@@ -21903,11 +22899,15 @@ export namespace Prisma {
     nameAr?: string | null
     slug: string
     gender?: string
+    subCategory?: string | null
     logoUrl?: string | null
     coverUrl?: string | null
     description?: string | null
     phone?: string | null
     whatsapp?: string | null
+    instagramUrl?: string | null
+    facebookUrl?: string | null
+    websiteUrl?: string | null
     address?: string | null
     city?: string | null
     openTime?: string | null
@@ -21920,10 +22920,12 @@ export namespace Prisma {
     sortOrder?: number
     createdAt?: Date | string
     updatedAt?: Date | string
+    users?: UserUncheckedCreateNestedManyWithoutSalonInput
     services?: ServiceUncheckedCreateNestedManyWithoutSalonInput
     staff?: StaffMemberUncheckedCreateNestedManyWithoutSalonInput
     appointments?: AppointmentUncheckedCreateNestedManyWithoutSalonInput
     gallery?: GalleryImageUncheckedCreateNestedManyWithoutSalonInput
+    transactions?: TreasuryTransactionUncheckedCreateNestedManyWithoutSalonInput
   }
 
   export type SalonCreateOrConnectWithoutReviewsInput = {
@@ -21948,11 +22950,15 @@ export namespace Prisma {
     nameAr?: NullableStringFieldUpdateOperationsInput | string | null
     slug?: StringFieldUpdateOperationsInput | string
     gender?: StringFieldUpdateOperationsInput | string
+    subCategory?: NullableStringFieldUpdateOperationsInput | string | null
     logoUrl?: NullableStringFieldUpdateOperationsInput | string | null
     coverUrl?: NullableStringFieldUpdateOperationsInput | string | null
     description?: NullableStringFieldUpdateOperationsInput | string | null
     phone?: NullableStringFieldUpdateOperationsInput | string | null
     whatsapp?: NullableStringFieldUpdateOperationsInput | string | null
+    instagramUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    facebookUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    websiteUrl?: NullableStringFieldUpdateOperationsInput | string | null
     address?: NullableStringFieldUpdateOperationsInput | string | null
     city?: NullableStringFieldUpdateOperationsInput | string | null
     openTime?: NullableStringFieldUpdateOperationsInput | string | null
@@ -21965,10 +22971,12 @@ export namespace Prisma {
     sortOrder?: IntFieldUpdateOperationsInput | number
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    users?: UserUpdateManyWithoutSalonNestedInput
     services?: ServiceUpdateManyWithoutSalonNestedInput
     staff?: StaffMemberUpdateManyWithoutSalonNestedInput
     appointments?: AppointmentUpdateManyWithoutSalonNestedInput
     gallery?: GalleryImageUpdateManyWithoutSalonNestedInput
+    transactions?: TreasuryTransactionUpdateManyWithoutSalonNestedInput
   }
 
   export type SalonUncheckedUpdateWithoutReviewsInput = {
@@ -21977,11 +22985,15 @@ export namespace Prisma {
     nameAr?: NullableStringFieldUpdateOperationsInput | string | null
     slug?: StringFieldUpdateOperationsInput | string
     gender?: StringFieldUpdateOperationsInput | string
+    subCategory?: NullableStringFieldUpdateOperationsInput | string | null
     logoUrl?: NullableStringFieldUpdateOperationsInput | string | null
     coverUrl?: NullableStringFieldUpdateOperationsInput | string | null
     description?: NullableStringFieldUpdateOperationsInput | string | null
     phone?: NullableStringFieldUpdateOperationsInput | string | null
     whatsapp?: NullableStringFieldUpdateOperationsInput | string | null
+    instagramUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    facebookUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    websiteUrl?: NullableStringFieldUpdateOperationsInput | string | null
     address?: NullableStringFieldUpdateOperationsInput | string | null
     city?: NullableStringFieldUpdateOperationsInput | string | null
     openTime?: NullableStringFieldUpdateOperationsInput | string | null
@@ -21994,10 +23006,182 @@ export namespace Prisma {
     sortOrder?: IntFieldUpdateOperationsInput | number
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    users?: UserUncheckedUpdateManyWithoutSalonNestedInput
     services?: ServiceUncheckedUpdateManyWithoutSalonNestedInput
     staff?: StaffMemberUncheckedUpdateManyWithoutSalonNestedInput
     appointments?: AppointmentUncheckedUpdateManyWithoutSalonNestedInput
     gallery?: GalleryImageUncheckedUpdateManyWithoutSalonNestedInput
+    transactions?: TreasuryTransactionUncheckedUpdateManyWithoutSalonNestedInput
+  }
+
+  export type SalonCreateWithoutTransactionsInput = {
+    id?: string
+    name: string
+    nameAr?: string | null
+    slug: string
+    gender?: string
+    subCategory?: string | null
+    logoUrl?: string | null
+    coverUrl?: string | null
+    description?: string | null
+    phone?: string | null
+    whatsapp?: string | null
+    instagramUrl?: string | null
+    facebookUrl?: string | null
+    websiteUrl?: string | null
+    address?: string | null
+    city?: string | null
+    openTime?: string | null
+    closeTime?: string | null
+    workDays?: string | null
+    isActive?: boolean
+    isFeatured?: boolean
+    rating?: number
+    reviewCount?: number
+    sortOrder?: number
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    users?: UserCreateNestedManyWithoutSalonInput
+    services?: ServiceCreateNestedManyWithoutSalonInput
+    staff?: StaffMemberCreateNestedManyWithoutSalonInput
+    appointments?: AppointmentCreateNestedManyWithoutSalonInput
+    gallery?: GalleryImageCreateNestedManyWithoutSalonInput
+    reviews?: ReviewCreateNestedManyWithoutSalonInput
+  }
+
+  export type SalonUncheckedCreateWithoutTransactionsInput = {
+    id?: string
+    name: string
+    nameAr?: string | null
+    slug: string
+    gender?: string
+    subCategory?: string | null
+    logoUrl?: string | null
+    coverUrl?: string | null
+    description?: string | null
+    phone?: string | null
+    whatsapp?: string | null
+    instagramUrl?: string | null
+    facebookUrl?: string | null
+    websiteUrl?: string | null
+    address?: string | null
+    city?: string | null
+    openTime?: string | null
+    closeTime?: string | null
+    workDays?: string | null
+    isActive?: boolean
+    isFeatured?: boolean
+    rating?: number
+    reviewCount?: number
+    sortOrder?: number
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    users?: UserUncheckedCreateNestedManyWithoutSalonInput
+    services?: ServiceUncheckedCreateNestedManyWithoutSalonInput
+    staff?: StaffMemberUncheckedCreateNestedManyWithoutSalonInput
+    appointments?: AppointmentUncheckedCreateNestedManyWithoutSalonInput
+    gallery?: GalleryImageUncheckedCreateNestedManyWithoutSalonInput
+    reviews?: ReviewUncheckedCreateNestedManyWithoutSalonInput
+  }
+
+  export type SalonCreateOrConnectWithoutTransactionsInput = {
+    where: SalonWhereUniqueInput
+    create: XOR<SalonCreateWithoutTransactionsInput, SalonUncheckedCreateWithoutTransactionsInput>
+  }
+
+  export type SalonUpsertWithoutTransactionsInput = {
+    update: XOR<SalonUpdateWithoutTransactionsInput, SalonUncheckedUpdateWithoutTransactionsInput>
+    create: XOR<SalonCreateWithoutTransactionsInput, SalonUncheckedCreateWithoutTransactionsInput>
+    where?: SalonWhereInput
+  }
+
+  export type SalonUpdateToOneWithWhereWithoutTransactionsInput = {
+    where?: SalonWhereInput
+    data: XOR<SalonUpdateWithoutTransactionsInput, SalonUncheckedUpdateWithoutTransactionsInput>
+  }
+
+  export type SalonUpdateWithoutTransactionsInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    nameAr?: NullableStringFieldUpdateOperationsInput | string | null
+    slug?: StringFieldUpdateOperationsInput | string
+    gender?: StringFieldUpdateOperationsInput | string
+    subCategory?: NullableStringFieldUpdateOperationsInput | string | null
+    logoUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    coverUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    description?: NullableStringFieldUpdateOperationsInput | string | null
+    phone?: NullableStringFieldUpdateOperationsInput | string | null
+    whatsapp?: NullableStringFieldUpdateOperationsInput | string | null
+    instagramUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    facebookUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    websiteUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    address?: NullableStringFieldUpdateOperationsInput | string | null
+    city?: NullableStringFieldUpdateOperationsInput | string | null
+    openTime?: NullableStringFieldUpdateOperationsInput | string | null
+    closeTime?: NullableStringFieldUpdateOperationsInput | string | null
+    workDays?: NullableStringFieldUpdateOperationsInput | string | null
+    isActive?: BoolFieldUpdateOperationsInput | boolean
+    isFeatured?: BoolFieldUpdateOperationsInput | boolean
+    rating?: FloatFieldUpdateOperationsInput | number
+    reviewCount?: IntFieldUpdateOperationsInput | number
+    sortOrder?: IntFieldUpdateOperationsInput | number
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    users?: UserUpdateManyWithoutSalonNestedInput
+    services?: ServiceUpdateManyWithoutSalonNestedInput
+    staff?: StaffMemberUpdateManyWithoutSalonNestedInput
+    appointments?: AppointmentUpdateManyWithoutSalonNestedInput
+    gallery?: GalleryImageUpdateManyWithoutSalonNestedInput
+    reviews?: ReviewUpdateManyWithoutSalonNestedInput
+  }
+
+  export type SalonUncheckedUpdateWithoutTransactionsInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    nameAr?: NullableStringFieldUpdateOperationsInput | string | null
+    slug?: StringFieldUpdateOperationsInput | string
+    gender?: StringFieldUpdateOperationsInput | string
+    subCategory?: NullableStringFieldUpdateOperationsInput | string | null
+    logoUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    coverUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    description?: NullableStringFieldUpdateOperationsInput | string | null
+    phone?: NullableStringFieldUpdateOperationsInput | string | null
+    whatsapp?: NullableStringFieldUpdateOperationsInput | string | null
+    instagramUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    facebookUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    websiteUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    address?: NullableStringFieldUpdateOperationsInput | string | null
+    city?: NullableStringFieldUpdateOperationsInput | string | null
+    openTime?: NullableStringFieldUpdateOperationsInput | string | null
+    closeTime?: NullableStringFieldUpdateOperationsInput | string | null
+    workDays?: NullableStringFieldUpdateOperationsInput | string | null
+    isActive?: BoolFieldUpdateOperationsInput | boolean
+    isFeatured?: BoolFieldUpdateOperationsInput | boolean
+    rating?: FloatFieldUpdateOperationsInput | number
+    reviewCount?: IntFieldUpdateOperationsInput | number
+    sortOrder?: IntFieldUpdateOperationsInput | number
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    users?: UserUncheckedUpdateManyWithoutSalonNestedInput
+    services?: ServiceUncheckedUpdateManyWithoutSalonNestedInput
+    staff?: StaffMemberUncheckedUpdateManyWithoutSalonNestedInput
+    appointments?: AppointmentUncheckedUpdateManyWithoutSalonNestedInput
+    gallery?: GalleryImageUncheckedUpdateManyWithoutSalonNestedInput
+    reviews?: ReviewUncheckedUpdateManyWithoutSalonNestedInput
+  }
+
+  export type UserCreateManySalonInput = {
+    id?: string
+    username: string
+    password: string
+    pinCode: string
+    name: string
+    title?: string | null
+    role?: string
+    isActive?: boolean
+    avatarUrl?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
   }
 
   export type ServiceCreateManySalonInput = {
@@ -22072,6 +23256,60 @@ export namespace Prisma {
     gender?: string | null
     isApproved?: boolean
     createdAt?: Date | string
+  }
+
+  export type TreasuryTransactionCreateManySalonInput = {
+    id?: string
+    type: string
+    category: string
+    amount: number
+    description: string
+    reference?: string | null
+    paymentMethod?: string
+    createdBy?: string
+    createdAt?: Date | string
+  }
+
+  export type UserUpdateWithoutSalonInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    username?: StringFieldUpdateOperationsInput | string
+    password?: StringFieldUpdateOperationsInput | string
+    pinCode?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    title?: NullableStringFieldUpdateOperationsInput | string | null
+    role?: StringFieldUpdateOperationsInput | string
+    isActive?: BoolFieldUpdateOperationsInput | boolean
+    avatarUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type UserUncheckedUpdateWithoutSalonInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    username?: StringFieldUpdateOperationsInput | string
+    password?: StringFieldUpdateOperationsInput | string
+    pinCode?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    title?: NullableStringFieldUpdateOperationsInput | string | null
+    role?: StringFieldUpdateOperationsInput | string
+    isActive?: BoolFieldUpdateOperationsInput | boolean
+    avatarUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type UserUncheckedUpdateManyWithoutSalonInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    username?: StringFieldUpdateOperationsInput | string
+    password?: StringFieldUpdateOperationsInput | string
+    pinCode?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    title?: NullableStringFieldUpdateOperationsInput | string | null
+    role?: StringFieldUpdateOperationsInput | string
+    isActive?: BoolFieldUpdateOperationsInput | boolean
+    avatarUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
   export type ServiceUpdateWithoutSalonInput = {
@@ -22299,6 +23537,42 @@ export namespace Prisma {
     comment?: StringFieldUpdateOperationsInput | string
     gender?: NullableStringFieldUpdateOperationsInput | string | null
     isApproved?: BoolFieldUpdateOperationsInput | boolean
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type TreasuryTransactionUpdateWithoutSalonInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    type?: StringFieldUpdateOperationsInput | string
+    category?: StringFieldUpdateOperationsInput | string
+    amount?: FloatFieldUpdateOperationsInput | number
+    description?: StringFieldUpdateOperationsInput | string
+    reference?: NullableStringFieldUpdateOperationsInput | string | null
+    paymentMethod?: StringFieldUpdateOperationsInput | string
+    createdBy?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type TreasuryTransactionUncheckedUpdateWithoutSalonInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    type?: StringFieldUpdateOperationsInput | string
+    category?: StringFieldUpdateOperationsInput | string
+    amount?: FloatFieldUpdateOperationsInput | number
+    description?: StringFieldUpdateOperationsInput | string
+    reference?: NullableStringFieldUpdateOperationsInput | string | null
+    paymentMethod?: StringFieldUpdateOperationsInput | string
+    createdBy?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type TreasuryTransactionUncheckedUpdateManyWithoutSalonInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    type?: StringFieldUpdateOperationsInput | string
+    category?: StringFieldUpdateOperationsInput | string
+    amount?: FloatFieldUpdateOperationsInput | number
+    description?: StringFieldUpdateOperationsInput | string
+    reference?: NullableStringFieldUpdateOperationsInput | string | null
+    paymentMethod?: StringFieldUpdateOperationsInput | string
+    createdBy?: StringFieldUpdateOperationsInput | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 

@@ -16,6 +16,12 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ slug
       },
     });
     if (!salon) return NextResponse.json({ error: "Not found" }, { status: 404 });
+    if (!salon.isActive) {
+      return NextResponse.json(
+        { inactive: true, error: "هذا المركز غير مفعل حالياً" },
+        { status: 403 }
+      );
+    }
     return NextResponse.json({ salon });
   } catch (err: any) {
     return NextResponse.json({ error: err.message }, { status: 500 });

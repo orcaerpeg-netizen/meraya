@@ -7,14 +7,17 @@ generator client {
   output   = "../lib/generated/client"
 }
 
-// ── ADMIN USERS ──────────────────────────────────────────────
+// ── ADMIN & SALON USERS ──────────────────────────────────────
 model User {
   id        String   @id @default(uuid())
   username  String   @unique
   password  String
   pinCode   String
   name      String
-  role      String   @default("ADMIN") // OWNER, ADMIN, RECEPTIONIST
+  title     String?  // e.g. "مدير المركز", "كاشير", "أخصائية تجميل"
+  role      String   @default("SALON_ADMIN") // OWNER, SALON_ADMIN, RECEPTIONIST, STAFF
+  salonId   String?
+  salon     Salon?   @relation(fields: [salonId], references: [id], onDelete: Cascade)
   isActive  Boolean  @default(true)
   avatarUrl String?
   createdAt DateTime @default(now())
@@ -28,11 +31,15 @@ model Salon {
   nameAr       String?
   slug         String    @unique
   gender       String    @default("BOTH") // MENS, WOMENS, BOTH
+  subCategory  String?   // e.g. "صالون شعر وتجميل", "أظافر ورموش"
   logoUrl      String?
   coverUrl     String?
   description  String?
   phone        String?
   whatsapp     String?
+  instagramUrl String?
+  facebookUrl  String?
+  websiteUrl   String?
   address      String?
   city         String?
   openTime     String?   // e.g. "09:00"
@@ -45,11 +52,13 @@ model Salon {
   sortOrder    Int       @default(0)
   createdAt    DateTime  @default(now())
   updatedAt    DateTime  @updatedAt
+  users        User[]
   services     Service[]
   staff        StaffMember[]
   appointments Appointment[]
   gallery      GalleryImage[]
   reviews      Review[]
+  transactions TreasuryTransaction[]
 }
 
 // ── SERVICES ──────────────────────────────────────────────────
@@ -188,6 +197,8 @@ model OtpToken {
 // ── TREASURY ─────────────────────────────────────────────────
 model TreasuryTransaction {
   id            String   @id @default(uuid())
+  salonId       String?
+  salon         Salon?   @relation(fields: [salonId], references: [id], onDelete: Cascade)
   type          String   // IN, OUT
   category      String   // APPOINTMENT, EXPENSE, SALARY, OTHER
   amount        Float

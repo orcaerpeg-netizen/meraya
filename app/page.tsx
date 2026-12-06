@@ -3,7 +3,8 @@ import { useState, useEffect } from "react";
 import Link from "next/link";
 import {
   Scissors, Star, Clock, MapPin, Phone, ChevronLeft,
-  Users, Sparkles, Calendar, Shield, Award, Zap, Menu, X, QrCode, Download, Smartphone, Monitor
+  Users, Sparkles, Calendar, Shield, Award, Zap, Menu, X, QrCode, Download, Smartphone, Monitor,
+  Search, KeyRound, Globe, Camera
 } from "lucide-react";
 
 type Salon = {
@@ -12,10 +13,14 @@ type Salon = {
   nameAr: string | null;
   slug: string;
   gender: string;
+  subCategory: string | null;
   logoUrl: string | null;
   coverUrl: string | null;
   description: string | null;
   phone: string | null;
+  whatsapp: string | null;
+  instagramUrl: string | null;
+  websiteUrl: string | null;
   address: string | null;
   city: string | null;
   openTime: string | null;
@@ -32,10 +37,13 @@ export default function HomePage() {
   const [settings, setSettings] = useState<Record<string, string>>({});
   const [loading, setLoading] = useState(true);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [searchQuery, setSearchQuery] = useState("");
+  const [areaFilter, setAreaFilter] = useState("ALL");
+  const [genderFilter, setGenderFilter] = useState("ALL");
 
   useEffect(() => {
     Promise.all([
-      fetch("/api/salons?limit=8").then((r) => r.json()),
+      fetch("/api/salons?limit=100").then((r) => r.json()),
       fetch("/api/settings").then((r) => r.json()),
     ]).then(([salonsData, settingsData]) => {
       setSalons(salonsData.salons || []);
@@ -45,6 +53,25 @@ export default function HomePage() {
       setLoading(false);
     }).catch(() => setLoading(false));
   }, []);
+
+  const filteredSalons = salons.filter((salon) => {
+    const cityStr = `${salon.city || ""} ${salon.address || ""}`;
+    const areaMatch = areaFilter === "ALL" || cityStr.includes(areaFilter);
+    const genderMatch =
+      genderFilter === "ALL" ||
+      salon.gender === genderFilter ||
+      salon.gender === "BOTH";
+    const q = searchQuery.trim().toLowerCase();
+    const searchMatch =
+      !q ||
+      (salon.nameAr || "").toLowerCase().includes(q) ||
+      salon.name.toLowerCase().includes(q) ||
+      cityStr.toLowerCase().includes(q) ||
+      (salon.subCategory || "").toLowerCase().includes(q) ||
+      (salon.description || "").toLowerCase().includes(q) ||
+      (salon.phone || "").includes(q);
+    return areaMatch && genderMatch && searchMatch;
+  });
 
   return (
     <div className="min-h-screen bg-white" dir="rtl">
@@ -313,7 +340,7 @@ export default function HomePage() {
           {/* ── STATS ROW ── */}
           <div className="grid grid-cols-3 gap-3 sm:gap-4 max-w-xl mx-auto mb-10">
             {[
-              { icon: Users, label: "فروع رائدة", value: settings.stat_salons || "4 فروع" },
+              { icon: Users, label: "مراكز وصالونات نشطة", value: salons.length > 0 ? `${salons.length}+ مركز` : (settings.stat_salons || "34+ مركز") },
               { icon: Calendar, label: "حجز شهرياً", value: settings.stat_bookings || "1,420+" },
               { icon: Star, label: "تقييم العملاء", value: settings.stat_rating || "4.96 ⭐" },
             ].map((s, i) => (
@@ -327,86 +354,195 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* ── FEATURED SALONS (REAL DATA) ── */}
+      {/* ── FEATURED & ZAYED/OCTOBER DIRECTORY SALONS ── */}
       {!loading && salons.length > 0 && (
         <section className="max-w-6xl mx-auto px-4 pb-14">
-          <div className="flex items-center justify-between mb-6">
+          <div className="flex flex-wrap items-center justify-between gap-3 mb-5">
             <div>
-              <h2 className="text-2xl font-black text-gray-900">الصالونات المعتمدة الحالية</h2>
-              <p className="text-xs text-gray-500 font-medium">صالونات حلاقة صدام VIP • صالون دقن الباشا • حمام الباشا للسيدات</p>
+              <h2 className="text-2xl font-black text-gray-900">
+                دليل الصالونات ومراكز التجميل ({filteredSalons.length})
+              </h2>
+              <p className="text-xs text-gray-500 font-medium">
+                الشيخ زايد • 6 أكتوبر • القاهرة — احجز أونلاين أو افتح بوابة إدارة مركزك
+              </p>
             </div>
-            <Link href="/mens" className="text-teal-600 text-xs sm:text-sm font-bold flex items-center gap-1 hover:gap-2 transition-all">
-              <span>عرض الكل</span>
-              <ChevronLeft size={16} />
-            </Link>
+            <div className="flex items-center gap-3">
+              <Link href="/womens" className="text-rose-600 text-xs sm:text-sm font-bold flex items-center gap-1 hover:gap-2 transition-all">
+                <span>مراكز الحريمي</span>
+                <ChevronLeft size={16} />
+              </Link>
+              <Link href="/mens" className="text-teal-600 text-xs sm:text-sm font-bold flex items-center gap-1 hover:gap-2 transition-all">
+                <span>صالونات الرجالي</span>
+                <ChevronLeft size={16} />
+              </Link>
+            </div>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-2 gap-5">
-            {salons.map((salon) => (
-              <Link
-                key={salon.id}
-                href={`/${salon.gender === "WOMENS" ? "womens" : "mens"}/${salon.slug}`}
-                className="service-card group flex flex-col justify-between"
-              >
-                <div>
-                  <div className="relative h-44 overflow-hidden bg-gradient-to-br from-teal-50 to-gray-100">
-                    {salon.coverUrl ? (
-                      <img src={salon.coverUrl} alt={salon.name} className="w-full h-full object-cover group-hover:scale-105 transition duration-500" />
-                    ) : (
-                      <div className="w-full h-full flex items-center justify-center">
-                        <Scissors size={48} className="text-teal-300" />
-                      </div>
-                    )}
-                    <div className="absolute top-3 left-3 flex gap-2">
-                      <span className={`badge text-white font-extrabold ${salon.gender === "WOMENS" ? "bg-rose-500" : "bg-teal-700"}`}>
-                        {salon.gender === "WOMENS" ? "حريمي وسبا" : "رجالي VIP"}
-                      </span>
-                    </div>
-                    <div className="absolute top-3 right-3 flex items-center gap-1 bg-white/95 backdrop-blur rounded-full px-2.5 py-1 text-xs font-black text-amber-600 shadow">
-                      <Star size={12} fill="currentColor" />
-                      <span>{salon.rating.toFixed(2)}</span>
-                    </div>
-                  </div>
+          {/* Search & Filter Controls */}
+          <div className="bg-gray-50 border border-gray-200 rounded-3xl p-4 mb-6 space-y-3">
+            <div className="relative">
+              <Search size={17} className="absolute right-3.5 top-1/2 -translate-y-1/2 text-gray-400" />
+              <input
+                type="text"
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                placeholder="ابحث باسم المركز، التخصص (سبا، أظافر، عرائس)، المنطقة، أو التليفون..."
+                className="w-full pr-10 pl-4 py-3 rounded-2xl bg-white border border-gray-200 text-xs sm:text-sm font-bold text-gray-900 focus:outline-none focus:border-teal-500"
+              />
+            </div>
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="flex flex-wrap gap-1.5">
+                {[
+                  { id: "ALL", label: "كل المناطق" },
+                  { id: "الشيخ زايد", label: "الشيخ زايد" },
+                  { id: "6 أكتوبر", label: "6 أكتوبر" },
+                  { id: "القاهرة", label: "القاهرة" },
+                ].map((a) => (
+                  <button
+                    key={a.id}
+                    type="button"
+                    onClick={() => setAreaFilter(a.id)}
+                    className={`px-3 py-1.5 rounded-full text-xs font-extrabold transition cursor-pointer ${
+                      areaFilter === a.id
+                        ? "bg-teal-700 text-white shadow-sm"
+                        : "bg-white text-gray-600 border border-gray-200 hover:border-teal-300"
+                    }`}
+                  >
+                    {a.label}
+                  </button>
+                ))}
+              </div>
+              <div className="flex flex-wrap gap-1.5">
+                {[
+                  { id: "ALL", label: "الكل" },
+                  { id: "WOMENS", label: "حريمي وتجميل" },
+                  { id: "MENS", label: "رجالي VIP" },
+                ].map((g) => (
+                  <button
+                    key={g.id}
+                    type="button"
+                    onClick={() => setGenderFilter(g.id)}
+                    className={`px-3 py-1.5 rounded-full text-xs font-extrabold transition cursor-pointer ${
+                      genderFilter === g.id
+                        ? "bg-gray-900 text-white"
+                        : "bg-white text-gray-600 border border-gray-200"
+                    }`}
+                  >
+                    {g.label}
+                  </button>
+                ))}
+              </div>
+            </div>
+          </div>
 
-                  <div className="p-4">
-                    <div className="flex items-center gap-2 mb-1.5">
-                      {salon.logoUrl && (
-                        <img src={salon.logoUrl} alt="" className="w-7 h-7 rounded-full object-cover border border-gray-200" />
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+            {filteredSalons.map((salon) => {
+              const targetHref = `/${salon.gender === "WOMENS" ? "womens" : "mens"}/${salon.slug}`;
+              return (
+                <div
+                  key={salon.id}
+                  className="service-card group flex flex-col justify-between bg-white"
+                >
+                  <div>
+                    <Link href={targetHref} className="block relative h-40 overflow-hidden bg-gradient-to-br from-teal-50 via-white to-rose-50">
+                      {salon.coverUrl ? (
+                        <img src={salon.coverUrl} alt={salon.name} className="w-full h-full object-cover group-hover:scale-105 transition duration-500" />
+                      ) : (
+                        <div className="w-full h-full flex flex-col items-center justify-center gap-2 p-4 text-center">
+                          <div className={`w-14 h-14 rounded-2xl flex items-center justify-center shadow-sm ${salon.gender === "WOMENS" ? "bg-rose-100 text-rose-600" : "bg-teal-100 text-teal-700"}`}>
+                            {salon.gender === "WOMENS" ? <Sparkles size={26} /> : <Scissors size={26} />}
+                          </div>
+                          <span className="text-[11px] font-black text-gray-500">
+                            {salon.subCategory || (salon.gender === "WOMENS" ? "صالون تجميل وسبا" : "صالون حلاقة VIP")}
+                          </span>
+                        </div>
                       )}
-                      <h3 className="font-black text-gray-900 text-base leading-snug">{salon.nameAr || salon.name}</h3>
+                      <div className="absolute top-3 left-3 flex gap-1.5">
+                        <span className={`badge text-white font-extrabold ${salon.gender === "WOMENS" ? "bg-rose-500" : "bg-teal-700"}`}>
+                          {salon.gender === "WOMENS" ? "حريمي وتجميل" : "رجالي VIP"}
+                        </span>
+                        {salon.city && (
+                          <span className="badge bg-gray-900/80 text-white font-bold">
+                            {salon.city}
+                          </span>
+                        )}
+                      </div>
+                      <div className="absolute top-3 right-3 flex items-center gap-1 bg-white/95 backdrop-blur rounded-full px-2.5 py-1 text-xs font-black text-amber-600 shadow">
+                        <Star size={12} fill="currentColor" />
+                        <span>{salon.rating.toFixed(1)}</span>
+                      </div>
+                    </Link>
+
+                    <div className="p-4">
+                      <Link href={targetHref} className="flex items-center gap-2 mb-1.5 hover:text-teal-700 transition">
+                        {salon.logoUrl && (
+                          <img src={salon.logoUrl} alt="" className="w-7 h-7 rounded-full object-cover border border-gray-200 shrink-0" />
+                        )}
+                        <h3 className="font-black text-gray-900 text-sm sm:text-base leading-snug line-clamp-1">
+                          {salon.nameAr || salon.name}
+                        </h3>
+                      </Link>
+                      {salon.nameAr && salon.name && salon.name !== salon.nameAr && (
+                        <div className="text-[11px] font-bold text-gray-400 mb-1.5 line-clamp-1" dir="ltr">
+                          {salon.name}
+                        </div>
+                      )}
+
+                      <p className="text-xs text-gray-500 line-clamp-2 mb-3 font-medium">
+                        {salon.description}
+                      </p>
+
+                      {salon.address && (
+                        <div className="flex items-start gap-1.5 text-gray-500 text-xs mb-2 font-medium">
+                          <MapPin size={14} className="shrink-0 text-teal-600 mt-0.5" />
+                          <span className="line-clamp-2">{salon.address}</span>
+                        </div>
+                      )}
+
+                      <div className="flex flex-wrap items-center justify-between gap-2 text-xs mb-2">
+                        {salon.phone ? (
+                          <a href={`tel:${salon.phone}`} className="flex items-center gap-1 text-teal-700 font-bold hover:underline">
+                            <Phone size={12} />
+                            <span dir="ltr">{salon.phone}</span>
+                          </a>
+                        ) : (
+                          <span className="text-gray-400 text-[11px]">حجز عبر المنصة</span>
+                        )}
+                        <div className="flex items-center gap-1.5">
+                          {salon.instagramUrl && (
+                            <a href={salon.instagramUrl} target="_blank" rel="noopener noreferrer" className="p-1.5 rounded-lg bg-pink-50 text-pink-600 hover:bg-pink-100" title="إنستجرام">
+                              <Camera size={13} />
+                            </a>
+                          )}
+                          {salon.websiteUrl && (
+                            <a href={salon.websiteUrl} target="_blank" rel="noopener noreferrer" className="p-1.5 rounded-lg bg-gray-100 text-gray-600 hover:bg-gray-200" title="الموقع">
+                              <Globe size={13} />
+                            </a>
+                          )}
+                        </div>
+                      </div>
                     </div>
+                  </div>
 
-                    <p className="text-xs text-gray-500 line-clamp-2 mb-3 font-medium">
-                      {salon.description}
-                    </p>
-
-                    {salon.address && (
-                      <div className="flex items-start gap-1.5 text-gray-500 text-xs mb-2 font-medium">
-                        <MapPin size={14} className="shrink-0 text-teal-600 mt-0.5" />
-                        <span>{salon.address}</span>
-                      </div>
-                    )}
-
-                    {salon.phone && (
-                      <div className="flex items-center gap-1.5 text-gray-500 text-xs mb-3 font-medium">
-                        <Phone size={13} className="shrink-0 text-teal-600" />
-                        <span dir="ltr">{salon.phone}</span>
-                      </div>
-                    )}
+                  <div className="px-4 pb-4 pt-2 border-t border-gray-100 flex items-center justify-between gap-2 text-xs">
+                    <Link
+                      href={targetHref}
+                      className="flex-1 text-center py-2 rounded-xl bg-teal-600 hover:bg-teal-700 text-white font-black transition"
+                    >
+                      الخدمات والحجز ({salon.services?.length || 0})
+                    </Link>
+                    <Link
+                      href={`/salon/${salon.slug}/staff`}
+                      className="py-2 px-3 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 font-black inline-flex items-center gap-1 transition"
+                      title="بوابة دخول طاقم هذا المركز"
+                    >
+                      <KeyRound size={12} />
+                      <span>الطاقم</span>
+                    </Link>
                   </div>
                 </div>
-
-                <div className="px-4 pb-4 pt-2 border-t border-gray-100 flex items-center justify-between text-xs">
-                  <div className="flex items-center gap-1 text-gray-500 font-medium">
-                    <Clock size={13} />
-                    <span>{salon.openTime} – {salon.closeTime}</span>
-                  </div>
-                  <span className="text-teal-700 font-extrabold bg-teal-50 px-2.5 py-1 rounded-full">
-                    {salon.services?.length || 0} خدمة متوفرة
-                  </span>
-                </div>
-              </Link>
-            ))}
+              );
+            })}
           </div>
         </section>
       )}
