@@ -6,6 +6,7 @@ import {
   Users, Sparkles, Calendar, Shield, Award, Zap, Menu, X, QrCode, Download, Smartphone, Monitor,
   Search, KeyRound, Globe, Camera
 } from "lucide-react";
+import { HeroMensScissorArt, HeroWomensMakeupArt } from "@/components/HeroAnimatedArtwork";
 
 type Salon = {
   id: string;
@@ -96,11 +97,11 @@ export default function HomePage() {
           <div className="hidden lg:flex items-center gap-4">
             <Link href="/mens" className="flex items-center gap-1.5 text-sm font-bold text-gray-700 hover:text-teal-600 transition">
               <Scissors size={15} />
-              <span>رجالي (صدام ودقن الباشا)</span>
+              <span>صالونات رجالي</span>
             </Link>
             <Link href="/womens" className="flex items-center gap-1.5 text-sm font-bold text-gray-700 hover:text-rose-500 transition">
               <Sparkles size={15} />
-              <span>حريمي (حمام الباشا)</span>
+              <span>تجميل وسبا حريمي</span>
             </Link>
             <a
               href="/printable-card-3qr.html"
@@ -224,13 +225,18 @@ export default function HomePage() {
       {/* ── HERO SECTION ── */}
       <section className="pt-24 pb-8 overflow-hidden relative">
         <div className="absolute -top-20 -left-20 w-72 h-72 bg-teal-100 rounded-full opacity-40 blur-3xl" />
-        <div className="absolute top-10 -right-10 w-56 h-56 bg-amber-100 rounded-full opacity-50 blur-2xl" />
+        <div className="absolute top-10 -right-10 w-56 h-56 bg-rose-100 rounded-full opacity-40 blur-2xl" />
 
-        <div className="max-w-6xl mx-auto px-4 relative z-10">
-          <div className="text-center space-y-4 mb-8">
-            {/* Mirror Brand Emblem (Sleek, Centered, No Overlapping Badges) */}
-            <div className="flex justify-center">
-              <div className="relative">
+        <div className="max-w-7xl mx-auto px-4 relative z-10">
+          {/* Flanking Pure-Visual Animated Artworks (Scissors on Men's Right / Makeup Brush on Women's Left) */}
+          <div className="flex items-center justify-center gap-4 lg:gap-10 mb-8">
+            <div className="hidden lg:flex shrink-0">
+              <HeroMensScissorArt />
+            </div>
+
+            <div className="text-center space-y-4 max-w-xl mx-auto">
+              {/* Mirror Brand Emblem */}
+              <div className="flex justify-center">
                 <div className="w-28 h-28 sm:w-32 sm:h-32 rounded-3xl bg-white p-3 shadow-xl mx-auto border-2 border-teal-200/80 flex items-center justify-center">
                   <img
                     src="/logo.png"
@@ -240,22 +246,26 @@ export default function HomePage() {
                   />
                 </div>
               </div>
+
+              <div>
+                <h1 className="text-4xl sm:text-5xl md:text-6xl font-black text-gray-900 tracking-tight">
+                  مـرايـة
+                </h1>
+                <p className="text-teal-700 font-black text-lg sm:text-xl tracking-wider mt-0.5">
+                  M E R A Y A
+                </p>
+                <p className="text-gray-600 text-base sm:text-lg mt-2 font-bold max-w-lg mx-auto leading-relaxed">
+                  {settings.hero_tagline || "بعد الصالون، المراية أول ما تبص فيها — تجربة صالون على أصابعك"}
+                </p>
+              </div>
+
+              <div className="flex items-center justify-center gap-2 pt-1 text-xs font-bold text-gray-400">
+                <span>اختر قسم الصالونات للمتابعة:</span>
+              </div>
             </div>
 
-            <div>
-              <h1 className="text-4xl sm:text-5xl md:text-6xl font-black text-gray-900 tracking-tight">
-                مـرايـة
-              </h1>
-              <p className="text-teal-700 font-black text-lg sm:text-xl tracking-wider mt-0.5">
-                M E R A Y A
-              </p>
-              <p className="text-gray-600 text-base sm:text-lg mt-2 font-bold max-w-lg mx-auto leading-relaxed">
-                {settings.hero_tagline || "بعد الصالون، المراية أول ما تبص فيها — تجربة صالون على أصابعك"}
-              </p>
-            </div>
-
-            <div className="flex items-center justify-center gap-2 pt-1 text-xs font-bold text-gray-400">
-              <span>اختر قسم الصالونات للمتابعة:</span>
+            <div className="hidden lg:flex shrink-0">
+              <HeroWomensMakeupArt />
             </div>
           </div>
 
@@ -264,16 +274,16 @@ export default function HomePage() {
             {/* MENS */}
             <Link href="/mens" className="gender-card group">
               <div className="relative h-56 sm:h-64 bg-gradient-to-br from-teal-900 via-teal-700 to-teal-500 rounded-3xl overflow-hidden shadow-xl p-4 flex flex-col justify-between">
-                <div className="absolute top-2 right-2 text-7xl font-black text-white/10 select-none">♂</div>
+                <div className="absolute top-2 left-2 text-7xl font-black text-white/10 select-none">♂</div>
                 <div className="w-12 h-12 bg-white/20 rounded-2xl flex items-center justify-center backdrop-blur-sm border border-white/30">
-                  <Scissors size={24} className="text-white" />
+                  <Scissors size={24} className="text-white group-hover:rotate-12 transition-transform" />
                 </div>
                 <div>
                   <div className="text-white font-black text-xl sm:text-2xl">صالونات رجالي</div>
-                  <div className="text-teal-100 text-xs sm:text-sm font-semibold">صالون صدام • دقن الباشا</div>
+                  <div className="text-teal-100 text-xs sm:text-sm font-semibold">حلاقة VIP • عناية بالبشرة والشعر</div>
                   <div className="mt-3 inline-flex items-center gap-1.5 bg-white/20 backdrop-blur rounded-full px-3 py-1 text-white text-xs font-bold">
                     <ChevronLeft size={12} />
-                    <span>تصفح الفروع والخدمات</span>
+                    <span>تصفح الصالونات الرجالي</span>
                   </div>
                 </div>
               </div>
@@ -282,16 +292,16 @@ export default function HomePage() {
             {/* WOMENS */}
             <Link href="/womens" className="gender-card group">
               <div className="relative h-56 sm:h-64 bg-gradient-to-br from-rose-800 via-rose-600 to-pink-500 rounded-3xl overflow-hidden shadow-xl p-4 flex flex-col justify-between">
-                <div className="absolute top-2 right-2 text-7xl font-black text-white/10 select-none">♀</div>
+                <div className="absolute top-2 left-2 text-7xl font-black text-white/10 select-none">♀</div>
                 <div className="w-12 h-12 bg-white/20 rounded-2xl flex items-center justify-center backdrop-blur-sm border border-white/30">
-                  <Sparkles size={24} className="text-white" />
+                  <Sparkles size={24} className="text-white group-hover:scale-110 transition-transform" />
                 </div>
                 <div>
                   <div className="text-white font-black text-xl sm:text-2xl">حريمي وسبا</div>
-                  <div className="text-rose-100 text-xs sm:text-sm font-semibold">حمام الباشا VIP للسيدات</div>
+                  <div className="text-rose-100 text-xs sm:text-sm font-semibold">شعر • مكياج • سبا • أظافر ورموش</div>
                   <div className="mt-3 inline-flex items-center gap-1.5 bg-white/20 backdrop-blur rounded-full px-3 py-1 text-white text-xs font-bold">
                     <ChevronLeft size={12} />
-                    <span>تصفحي الحمام والسبا</span>
+                    <span>تصفحي مراكز التجميل والسبا</span>
                   </div>
                 </div>
               </div>
@@ -458,8 +468,11 @@ export default function HomePage() {
                         </div>
                       )}
                       <div className="absolute top-3 left-3 flex gap-1.5">
-                        <span className={`badge text-white font-extrabold ${salon.gender === "WOMENS" ? "bg-rose-500" : "bg-teal-700"}`}>
-                          {salon.gender === "WOMENS" ? "حريمي وتجميل" : "رجالي VIP"}
+                        <span className={`badge text-white font-extrabold ${
+                          salon.gender === "WOMENS" ? "bg-rose-500" :
+                          salon.gender === "BOTH" ? "bg-indigo-600" : "bg-teal-700"
+                        }`}>
+                          {salon.gender === "WOMENS" ? "حريمي وتجميل" : salon.gender === "BOTH" ? "رجالي وحريمي" : "رجالي VIP"}
                         </span>
                         {salon.city && (
                           <span className="badge bg-gray-900/80 text-white font-bold">

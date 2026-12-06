@@ -35,6 +35,19 @@ function estimatePrice(idx: number, subcat: string): number {
   return [250, 400, 550, 300][idx % 4];
 }
 
+const UNISEX_DIRECTORY_IDS = new Set([
+  "zo_01", // Alfred & Mina Beauty Salon (unisex hair & styling)
+  "zo_02", // Kriss Beauty Salons (unisex hair & care)
+  "zo_03", // 5 Beauty Spa (spa, massage, skincare)
+  "zo_04", // Moscow Colors Beauty Lounge & Spa (hair & spa)
+  "zo_07", // Sense Beauty Salon (hair & styling)
+  "zo_08", // Lavish Beauty Salon (hair & styling)
+  "zo_11", // Glow Maher Derke (unisex hair & styling)
+  "zo_15", // Shamah Clinics (medical laser, skincare & filler)
+  "zo_16", // Instyle Beauty Salons and Spa ("قسم سيدات/محجبات وقسم رجال")
+  "zo_24", // Güzell Clinic (medical dermatology & laser clinic)
+]);
+
 const REAL_SALON_COVERS: Record<string, string> = {
   "alfred-and-mina-beauty-salon": "/salons/covers/cover-alfred-and-mina.jpg",
   "shamah-clinics-sheikh-zayed": "/salons/covers/cover-shamah-clinics.jpg",
@@ -137,13 +150,15 @@ async function main() {
         ? `${cleanLogoSlug}.png`
         : null;
     const logoUrl = logoFile ? `/salons/logos/${logoFile}` : null;
-    const coverUrl = REAL_SALON_COVERS[cleanLogoSlug] || REAL_SALON_COVERS[slug] || getCoverForSubCategory(subcat, "WOMENS", i);
+    const targetGender = UNISEX_DIRECTORY_IDS.has(rec.id) ? "BOTH" : "WOMENS";
+    const coverUrl = REAL_SALON_COVERS[cleanLogoSlug] || REAL_SALON_COVERS[slug] || getCoverForSubCategory(subcat, targetGender, i);
 
     const salon = await (prisma as any).salon.upsert({
       where: { slug },
       update: {
         name: rec.en_name || rec.name,
         nameAr: rec.ar_name || rec.name,
+        gender: targetGender,
         city: rec.area,
         subCategory: subcat,
         address: rec.address || rec.area,
@@ -160,7 +175,7 @@ async function main() {
         name: rec.en_name || rec.name,
         nameAr: rec.ar_name || rec.name,
         slug,
-        gender: "WOMENS",
+        gender: targetGender,
         subCategory: subcat,
         city: rec.area,
         address: rec.address || rec.area,

@@ -24,6 +24,7 @@ export default function MensPage() {
   const [salons, setSalons] = useState<Salon[]>([]);
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState("");
+  const [cityFilter, setCityFilter] = useState("ALL");
 
   useEffect(() => {
     fetch("/api/salons?gender=MENS&limit=100")
@@ -33,13 +34,18 @@ export default function MensPage() {
   }, []);
 
   const filtered = salons.filter((s) => {
+    const cityOk =
+      cityFilter === "ALL" ||
+      (s.city || "").includes(cityFilter) ||
+      (s.address || "").includes(cityFilter);
     const q = search.trim().toLowerCase();
-    return (
+    const textOk =
       !q ||
       (s.nameAr || "").toLowerCase().includes(q) ||
       s.name.toLowerCase().includes(q) ||
-      (s.address || "").toLowerCase().includes(q)
-    );
+      (s.address || "").toLowerCase().includes(q) ||
+      (s.city || "").toLowerCase().includes(q);
+    return cityOk && textOk;
   });
 
   return (
@@ -56,12 +62,12 @@ export default function MensPage() {
               <Scissors size={28} className="text-white" />
             </div>
             <div>
-              <h1 className="text-3xl font-black text-white">الصالونات الرجالية</h1>
-              <p className="text-teal-100 text-sm font-medium">Men's Salons</p>
+              <h1 className="text-3xl font-black text-white">الصالونات الرجالية والعناية</h1>
+              <p className="text-teal-100 text-sm font-medium">صالونات الحلاقة الرجالي والمراكز والعيادات المشتركة</p>
             </div>
           </div>
           {/* Search */}
-          <div className="relative max-w-lg">
+          <div className="relative max-w-lg mb-4">
             <Search size={18} className="absolute right-4 top-1/2 -translate-y-1/2 text-gray-400" />
             <input
               type="text"
@@ -71,6 +77,27 @@ export default function MensPage() {
               className="w-full pr-11 pl-4 py-3.5 rounded-2xl bg-white text-gray-900 font-medium text-sm focus:outline-none focus:ring-2 focus:ring-teal-300 shadow-lg"
               autoComplete="off"
             />
+          </div>
+          <div className="flex flex-wrap gap-2">
+            {[
+              { id: "ALL", label: "الكل" },
+              { id: "الشيخ زايد", label: "الشيخ زايد" },
+              { id: "6 أكتوبر", label: "6 أكتوبر" },
+              { id: "القاهرة", label: "القاهرة" },
+            ].map((c) => (
+              <button
+                key={c.id}
+                type="button"
+                onClick={() => setCityFilter(c.id)}
+                className={`px-3.5 py-1.5 rounded-full text-xs font-black transition cursor-pointer ${
+                  cityFilter === c.id
+                    ? "bg-white text-teal-800 shadow"
+                    : "bg-white/20 text-white hover:bg-white/30"
+                }`}
+              >
+                {c.label}
+              </button>
+            ))}
           </div>
         </div>
       </div>

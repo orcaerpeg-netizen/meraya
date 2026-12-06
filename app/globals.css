@@ -115,4 +115,51 @@
     background: white;
     clip-path: ellipse(55% 40px at 50% 100%);
   }
+
+  /* ── HERO ANIMATED ARTWORK KEYFRAMES ── */
+  @keyframes snipTop {
+    0%, 100% { transform: rotate(0deg); }
+    45% { transform: rotate(-20deg); }
+    65% { transform: rotate(4deg); }
+  }
+  @keyframes snipBottom {
+    0%, 100% { transform: rotate(0deg); }
+    45% { transform: rotate(20deg); }
+    65% { transform: rotate(-4deg); }
+  }
+  @keyframes brushSweep {
+    0%, 100% { transform: rotate(-10deg) translateY(0px); }
+    50% { transform: rotate(14deg) translateY(-8px); }
+  }
+  @keyframes floatGentle {
+    0%, 100% { transform: translateY(0px); }
+    50% { transform: translateY(-10px); }
+  }
+  @keyframes twinklePulse {
+    0%, 100% { opacity: 0.35; transform: scale(0.85); }
+    50% { opacity: 1; transform: scale(1.18); }
+  }
+  .anim-snip-top {
+    transform-box: fill-box;
+    transform-origin: 48% 50%;
+    animation: snipTop 2.1s ease-in-out infinite;
+  }
+  .anim-snip-bottom {
+    transform-box: fill-box;
+    transform-origin: 48% 50%;
+    animation: snipBottom 2.1s ease-in-out infinite;
+  }
+  .anim-brush-sweep {
+    transform-box: fill-box;
+    transform-origin: 20% 80%;
+    animation: brushSweep 2.8s ease-in-out infinite;
+  }
+  .anim-float {
+    animation: floatGentle 4.2s ease-in-out infinite;
+  }
+  .anim-twinkle {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: twinklePulse 2.4s ease-in-out infinite;
+  }
 }
