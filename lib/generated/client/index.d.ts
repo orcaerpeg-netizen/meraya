@@ -2122,6 +2122,7 @@ export namespace Prisma {
     title: string | null
     role: string | null
     salonId: string | null
+    staffMemberId: string | null
     isActive: boolean | null
     avatarUrl: string | null
     createdAt: Date | null
@@ -2137,6 +2138,7 @@ export namespace Prisma {
     title: string | null
     role: string | null
     salonId: string | null
+    staffMemberId: string | null
     isActive: boolean | null
     avatarUrl: string | null
     createdAt: Date | null
@@ -2152,6 +2154,7 @@ export namespace Prisma {
     title: number
     role: number
     salonId: number
+    staffMemberId: number
     isActive: number
     avatarUrl: number
     createdAt: number
@@ -2169,6 +2172,7 @@ export namespace Prisma {
     title?: true
     role?: true
     salonId?: true
+    staffMemberId?: true
     isActive?: true
     avatarUrl?: true
     createdAt?: true
@@ -2184,6 +2188,7 @@ export namespace Prisma {
     title?: true
     role?: true
     salonId?: true
+    staffMemberId?: true
     isActive?: true
     avatarUrl?: true
     createdAt?: true
@@ -2199,6 +2204,7 @@ export namespace Prisma {
     title?: true
     role?: true
     salonId?: true
+    staffMemberId?: true
     isActive?: true
     avatarUrl?: true
     createdAt?: true
@@ -2287,6 +2293,7 @@ export namespace Prisma {
     title: string | null
     role: string
     salonId: string | null
+    staffMemberId: string | null
     isActive: boolean
     avatarUrl: string | null
     createdAt: Date
@@ -2319,6 +2326,7 @@ export namespace Prisma {
     title?: boolean
     role?: boolean
     salonId?: boolean
+    staffMemberId?: boolean
     isActive?: boolean
     avatarUrl?: boolean
     createdAt?: boolean
@@ -2335,6 +2343,7 @@ export namespace Prisma {
     title?: boolean
     role?: boolean
     salonId?: boolean
+    staffMemberId?: boolean
     isActive?: boolean
     avatarUrl?: boolean
     createdAt?: boolean
@@ -2351,6 +2360,7 @@ export namespace Prisma {
     title?: boolean
     role?: boolean
     salonId?: boolean
+    staffMemberId?: boolean
     isActive?: boolean
     avatarUrl?: boolean
     createdAt?: boolean
@@ -2367,13 +2377,14 @@ export namespace Prisma {
     title?: boolean
     role?: boolean
     salonId?: boolean
+    staffMemberId?: boolean
     isActive?: boolean
     avatarUrl?: boolean
     createdAt?: boolean
     updatedAt?: boolean
   }
 
-  export type UserOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "username" | "password" | "pinCode" | "name" | "title" | "role" | "salonId" | "isActive" | "avatarUrl" | "createdAt" | "updatedAt", ExtArgs["result"]["user"]>
+  export type UserOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "username" | "password" | "pinCode" | "name" | "title" | "role" | "salonId" | "staffMemberId" | "isActive" | "avatarUrl" | "createdAt" | "updatedAt", ExtArgs["result"]["user"]>
   export type UserInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     salon?: boolean | User$salonArgs<ExtArgs>
   }
@@ -2398,6 +2409,7 @@ export namespace Prisma {
       title: string | null
       role: string
       salonId: string | null
+      staffMemberId: string | null
       isActive: boolean
       avatarUrl: string | null
       createdAt: Date
@@ -2834,6 +2846,7 @@ export namespace Prisma {
     readonly title: FieldRef<"User", 'String'>
     readonly role: FieldRef<"User", 'String'>
     readonly salonId: FieldRef<"User", 'String'>
+    readonly staffMemberId: FieldRef<"User", 'String'>
     readonly isActive: FieldRef<"User", 'Boolean'>
     readonly avatarUrl: FieldRef<"User", 'String'>
     readonly createdAt: FieldRef<"User", 'DateTime'>
@@ -16543,6 +16556,7 @@ export namespace Prisma {
     title: 'title',
     role: 'role',
     salonId: 'salonId',
+    staffMemberId: 'staffMemberId',
     isActive: 'isActive',
     avatarUrl: 'avatarUrl',
     createdAt: 'createdAt',
@@ -16853,6 +16867,7 @@ export namespace Prisma {
     title?: StringNullableFilter<"User"> | string | null
     role?: StringFilter<"User"> | string
     salonId?: StringNullableFilter<"User"> | string | null
+    staffMemberId?: StringNullableFilter<"User"> | string | null
     isActive?: BoolFilter<"User"> | boolean
     avatarUrl?: StringNullableFilter<"User"> | string | null
     createdAt?: DateTimeFilter<"User"> | Date | string
@@ -16869,6 +16884,7 @@ export namespace Prisma {
     title?: SortOrderInput | SortOrder
     role?: SortOrder
     salonId?: SortOrderInput | SortOrder
+    staffMemberId?: SortOrderInput | SortOrder
     isActive?: SortOrder
     avatarUrl?: SortOrderInput | SortOrder
     createdAt?: SortOrder
@@ -16888,6 +16904,7 @@ export namespace Prisma {
     title?: StringNullableFilter<"User"> | string | null
     role?: StringFilter<"User"> | string
     salonId?: StringNullableFilter<"User"> | string | null
+    staffMemberId?: StringNullableFilter<"User"> | string | null
     isActive?: BoolFilter<"User"> | boolean
     avatarUrl?: StringNullableFilter<"User"> | string | null
     createdAt?: DateTimeFilter<"User"> | Date | string
@@ -16904,6 +16921,7 @@ export namespace Prisma {
     title?: SortOrderInput | SortOrder
     role?: SortOrder
     salonId?: SortOrderInput | SortOrder
+    staffMemberId?: SortOrderInput | SortOrder
     isActive?: SortOrder
     avatarUrl?: SortOrderInput | SortOrder
     createdAt?: SortOrder
@@ -16925,6 +16943,7 @@ export namespace Prisma {
     title?: StringNullableWithAggregatesFilter<"User"> | string | null
     role?: StringWithAggregatesFilter<"User"> | string
     salonId?: StringNullableWithAggregatesFilter<"User"> | string | null
+    staffMemberId?: StringNullableWithAggregatesFilter<"User"> | string | null
     isActive?: BoolWithAggregatesFilter<"User"> | boolean
     avatarUrl?: StringNullableWithAggregatesFilter<"User"> | string | null
     createdAt?: DateTimeWithAggregatesFilter<"User"> | Date | string
@@ -17957,6 +17976,7 @@ export namespace Prisma {
     name: string
     title?: string | null
     role?: string
+    staffMemberId?: string | null
     isActive?: boolean
     avatarUrl?: string | null
     createdAt?: Date | string
@@ -17973,6 +17993,7 @@ export namespace Prisma {
     title?: string | null
     role?: string
     salonId?: string | null
+    staffMemberId?: string | null
     isActive?: boolean
     avatarUrl?: string | null
     createdAt?: Date | string
@@ -17987,6 +18008,7 @@ export namespace Prisma {
     name?: StringFieldUpdateOperationsInput | string
     title?: NullableStringFieldUpdateOperationsInput | string | null
     role?: StringFieldUpdateOperationsInput | string
+    staffMemberId?: NullableStringFieldUpdateOperationsInput | string | null
     isActive?: BoolFieldUpdateOperationsInput | boolean
     avatarUrl?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -18003,6 +18025,7 @@ export namespace Prisma {
     title?: NullableStringFieldUpdateOperationsInput | string | null
     role?: StringFieldUpdateOperationsInput | string
     salonId?: NullableStringFieldUpdateOperationsInput | string | null
+    staffMemberId?: NullableStringFieldUpdateOperationsInput | string | null
     isActive?: BoolFieldUpdateOperationsInput | boolean
     avatarUrl?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -18018,6 +18041,7 @@ export namespace Prisma {
     title?: string | null
     role?: string
     salonId?: string | null
+    staffMemberId?: string | null
     isActive?: boolean
     avatarUrl?: string | null
     createdAt?: Date | string
@@ -18032,6 +18056,7 @@ export namespace Prisma {
     name?: StringFieldUpdateOperationsInput | string
     title?: NullableStringFieldUpdateOperationsInput | string | null
     role?: StringFieldUpdateOperationsInput | string
+    staffMemberId?: NullableStringFieldUpdateOperationsInput | string | null
     isActive?: BoolFieldUpdateOperationsInput | boolean
     avatarUrl?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -18047,6 +18072,7 @@ export namespace Prisma {
     title?: NullableStringFieldUpdateOperationsInput | string | null
     role?: StringFieldUpdateOperationsInput | string
     salonId?: NullableStringFieldUpdateOperationsInput | string | null
+    staffMemberId?: NullableStringFieldUpdateOperationsInput | string | null
     isActive?: BoolFieldUpdateOperationsInput | boolean
     avatarUrl?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -19279,6 +19305,7 @@ export namespace Prisma {
     title?: SortOrder
     role?: SortOrder
     salonId?: SortOrder
+    staffMemberId?: SortOrder
     isActive?: SortOrder
     avatarUrl?: SortOrder
     createdAt?: SortOrder
@@ -19294,6 +19321,7 @@ export namespace Prisma {
     title?: SortOrder
     role?: SortOrder
     salonId?: SortOrder
+    staffMemberId?: SortOrder
     isActive?: SortOrder
     avatarUrl?: SortOrder
     createdAt?: SortOrder
@@ -19309,6 +19337,7 @@ export namespace Prisma {
     title?: SortOrder
     role?: SortOrder
     salonId?: SortOrder
+    staffMemberId?: SortOrder
     isActive?: SortOrder
     avatarUrl?: SortOrder
     createdAt?: SortOrder
@@ -21156,6 +21185,7 @@ export namespace Prisma {
     name: string
     title?: string | null
     role?: string
+    staffMemberId?: string | null
     isActive?: boolean
     avatarUrl?: string | null
     createdAt?: Date | string
@@ -21170,6 +21200,7 @@ export namespace Prisma {
     name: string
     title?: string | null
     role?: string
+    staffMemberId?: string | null
     isActive?: boolean
     avatarUrl?: string | null
     createdAt?: Date | string
@@ -21452,6 +21483,7 @@ export namespace Prisma {
     title?: StringNullableFilter<"User"> | string | null
     role?: StringFilter<"User"> | string
     salonId?: StringNullableFilter<"User"> | string | null
+    staffMemberId?: StringNullableFilter<"User"> | string | null
     isActive?: BoolFilter<"User"> | boolean
     avatarUrl?: StringNullableFilter<"User"> | string | null
     createdAt?: DateTimeFilter<"User"> | Date | string
@@ -23178,6 +23210,7 @@ export namespace Prisma {
     name: string
     title?: string | null
     role?: string
+    staffMemberId?: string | null
     isActive?: boolean
     avatarUrl?: string | null
     createdAt?: Date | string
@@ -23278,6 +23311,7 @@ export namespace Prisma {
     name?: StringFieldUpdateOperationsInput | string
     title?: NullableStringFieldUpdateOperationsInput | string | null
     role?: StringFieldUpdateOperationsInput | string
+    staffMemberId?: NullableStringFieldUpdateOperationsInput | string | null
     isActive?: BoolFieldUpdateOperationsInput | boolean
     avatarUrl?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -23292,6 +23326,7 @@ export namespace Prisma {
     name?: StringFieldUpdateOperationsInput | string
     title?: NullableStringFieldUpdateOperationsInput | string | null
     role?: StringFieldUpdateOperationsInput | string
+    staffMemberId?: NullableStringFieldUpdateOperationsInput | string | null
     isActive?: BoolFieldUpdateOperationsInput | boolean
     avatarUrl?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -23306,6 +23341,7 @@ export namespace Prisma {
     name?: StringFieldUpdateOperationsInput | string
     title?: NullableStringFieldUpdateOperationsInput | string | null
     role?: StringFieldUpdateOperationsInput | string
+    staffMemberId?: NullableStringFieldUpdateOperationsInput | string | null
     isActive?: BoolFieldUpdateOperationsInput | boolean
     avatarUrl?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string

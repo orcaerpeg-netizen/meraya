@@ -5,6 +5,8 @@ import * as fs from "fs";
 import * as path from "path";
 import * as dotenv from "dotenv";
 import { buildTempAvatar } from "../lib/avatars";
+import { ensureSalonAccountsAndStaff } from "../lib/salon-provisioning";
+import { getCoverForSubCategory } from "../lib/role-routing";
 
 dotenv.config();
 
@@ -33,54 +35,21 @@ function estimatePrice(idx: number, subcat: string): number {
   return [250, 400, 550, 300][idx % 4];
 }
 
-async function ensureSalonAccounts(salon: { id: string; slug: string; nameAr: string | null; name: string; gender: string }) {
-  const display = salon.nameAr || salon.name;
-  const isLadies = salon.gender === "WOMENS";
-  const templates = [
-    {
-      username: salon.slug,
-      password: "123456789",
-      pinCode: "157230",
-      name: `مدير ${display}`,
-      title: "أدمن المركز",
-      role: "SALON_ADMIN",
-      avatarUrl: buildTempAvatar(display, 0),
-    },
-    {
-      username: `${salon.slug}-rec`,
-      password: "123456789",
-      pinCode: "111111",
-      name: isLadies ? "سارة (الاستقبال)" : "أحمد (الاستقبال)",
-      title: "الاستقبال والكاشير",
-      role: "RECEPTIONIST",
-      avatarUrl: buildTempAvatar(isLadies ? "س" : "أ", 1),
-    },
-    {
-      username: `${salon.slug}-pro`,
-      password: "123456789",
-      pinCode: "222222",
-      name: isLadies ? "نور (تجميل وشعر)" : "كريم (كبير المصففين)",
-      title: isLadies ? "أخصائية تجميل وشعر" : "مصفف أول",
-      role: "STAFF",
-      avatarUrl: buildTempAvatar(isLadies ? "ن" : "ك", 2),
-    },
-  ];
-
-  for (const acc of templates) {
-    await (prisma as any).user.upsert({
-      where: { username: acc.username },
-      update: {
-        salonId: salon.id,
-        role: acc.role,
-        title: acc.title,
-      },
-      create: {
-        ...acc,
-        salonId: salon.id,
-        isActive: true,
-      },
-    });
+function getPioneerAssets(slug: string, gender: string, subCategory?: string | null) {
+  const s = slug.toLowerCase();
+  if (s.includes("dakn")) {
+    return { logoUrl: "/salons/dakn-logo.jpg", coverUrl: "/salons/dakn-hero.jpg" };
   }
+  if (s.includes("hammam")) {
+    return { logoUrl: "/salons/hammam-logo.jpg", coverUrl: "/salons/hammam-hero.jpg" };
+  }
+  if (s.includes("saddam")) {
+    return { logoUrl: "/salons/saddam-logo.jpg", coverUrl: "/salons/dakn-hero.jpg" };
+  }
+  return {
+    logoUrl: null,
+    coverUrl: getCoverForSubCategory(subCategory, gender),
+  };
 }
 
 async function main() {
@@ -109,14 +78,21 @@ async function main() {
     },
   });
 
-  // Update existing pioneer salons with city + unified accounts
+  // Update existing pioneer salons with proper logos/covers + 6 RBAC role accounts & 3 specialists
   const existingSalons = await (prisma as any).salon.findMany();
   for (const s of existingSalons) {
-    await ensureSalonAccounts(s);
+    const assets = getPioneerAssets(s.slug, s.gender, s.subCategory);
+    const patch: any = {};
+    if (!s.logoUrl && assets.logoUrl) patch.logoUrl = assets.logoUrl;
+    if (!s.coverUrl && assets.coverUrl) patch.coverUrl = assets.coverUrl;
+    if (Object.keys(patch).length > 0) {
+      await (prisma as any).salon.update({ where: { id: s.id }, data: patch });
+    }
+    await ensureSalonAccountsAndStaff(prisma, s);
   }
-  console.log(`✓ Synced accounts for ${existingSalons.length} existing salons.`);
+  console.log(`✓ Synced RBAC roles (6 accounts + 3 specialists) for ${existingSalons.length} existing salons.`);
 
-  // Import 30 Zayed & October Centers
+  // Import 30 Zayed & October Centers with generated Logos + Category Covers
   const jsonPath = path.join(__dirname, "zayed_october_records.json");
   const records = JSON.parse(fs.readFileSync(jsonPath, "utf-8"));
   const usedSlugs = new Set<string>(existingSalons.map((s: any) => s.slug));
@@ -125,7 +101,6 @@ async function main() {
   for (const rec of records) {
     let slug = slugify(rec.en_name, rec.id);
     if (usedSlugs.has(slug)) {
-      // Check if it already belongs to this record name
       const existing = existingSalons.find((s: any) => s.slug === slug);
       if (!existing || (existing.name !== rec.en_name && existing.nameAr !== rec.ar_name)) {
         slug = `${slug}-${rec.id.replace("zo_", "")}`;
@@ -141,6 +116,10 @@ async function main() {
       rec.prices && !rec.prices.includes("غير متوفر") ? rec.prices : "",
     ].filter(Boolean);
 
+    const logoFile = path.join(process.cwd(), "public", "salons", "logos", `${slug}.png`);
+    const logoUrl = fs.existsSync(logoFile) ? `/salons/logos/${slug}.png` : null;
+    const coverUrl = getCoverForSubCategory(subcat, "WOMENS");
+
     const salon = await (prisma as any).salon.upsert({
       where: { slug },
       update: {
@@ -155,6 +134,8 @@ async function main() {
         facebookUrl: rec.fb_url || null,
         websiteUrl: rec.web_url || null,
         description: descParts.join(" "),
+        logoUrl,
+        coverUrl,
       },
       create: {
         name: rec.en_name || rec.name,
@@ -170,6 +151,8 @@ async function main() {
         facebookUrl: rec.fb_url || null,
         websiteUrl: rec.web_url || null,
         description: descParts.join(" "),
+        logoUrl,
+        coverUrl,
         openTime: "10:00",
         closeTime: "22:00",
         workDays: "sat,sun,mon,tue,wed,thu,fri",
@@ -205,34 +188,7 @@ async function main() {
       }
     }
 
-    // Seed display staff members if salon has none
-    const stfCount = await (prisma as any).staffMember.count({ where: { salonId: salon.id } });
-    if (stfCount === 0) {
-      await (prisma as any).staffMember.createMany({
-        data: [
-          {
-            salonId: salon.id,
-            name: "فريق العمل الأول",
-            title: subcat,
-            gender: "FEMALE",
-            avatarUrl: buildTempAvatar("ف", 1),
-            rating: 4.9,
-            isActive: true,
-          },
-          {
-            salonId: salon.id,
-            name: "أخصائية VIP",
-            title: "عناية متخصصة",
-            gender: "FEMALE",
-            avatarUrl: buildTempAvatar("V", 2),
-            rating: 4.95,
-            isActive: true,
-          },
-        ],
-      });
-    }
-
-    await ensureSalonAccounts(salon);
+    await ensureSalonAccountsAndStaff(prisma, salon);
     imported++;
   }
 
@@ -244,7 +200,7 @@ async function main() {
     create: { key: "stat_salons", value: `${totalActive}+ مركز` },
   });
 
-  console.log(`✅ Imported/updated ${imported} Zayed & October centers. Total active salons: ${totalActive}`);
+  console.log(`✅ Imported/updated ${imported} Zayed & October centers with logos, covers, and 6 RBAC accounts each. Total active salons: ${totalActive}`);
 }
 
 main()

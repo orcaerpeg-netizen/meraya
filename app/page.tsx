@@ -471,6 +471,11 @@ export default function HomePage() {
                         <Star size={12} fill="currentColor" />
                         <span>{salon.rating.toFixed(1)}</span>
                       </div>
+                      {salon.logoUrl && (
+                        <div className="absolute bottom-2.5 right-2.5 w-14 h-14 rounded-2xl bg-white p-1 border-2 border-white shadow-lg overflow-hidden">
+                          <img src={salon.logoUrl} alt="" className="w-full h-full object-cover rounded-xl" />
+                        </div>
+                      )}
                     </Link>
 
                     <div className="p-4">

@@ -51,6 +51,7 @@ export async function POST(req: NextRequest) {
         title: user.title,
         role: user.role,
         salonId: user.salonId,
+        staffMemberId: user.staffMemberId || null,
         avatarUrl: user.avatarUrl,
         salon: user.salon || null,
       },

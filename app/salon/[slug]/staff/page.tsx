@@ -6,6 +6,7 @@ import {
   Lock, Unlock, KeyRound, User, Scissors, Sparkles,
   ChevronLeft, Delete, ShieldCheck, RefreshCw, Eye, EyeOff, X
 } from "lucide-react";
+import { getDashboardPathForUser, getRoleLabelAr, normalizeRole } from "@/lib/role-routing";
 
 type KioskAccount = {
   id: string;
@@ -135,7 +136,7 @@ export default function SalonStaffKioskPage() {
       const data = await res.json();
       if (data.success && data.user) {
         localStorage.setItem("meraya_admin_user", JSON.stringify(data.user));
-        router.push("/admin");
+        router.push(getDashboardPathForUser(data.user));
       } else {
         setPinError(data.error || "كود الـ PIN غير صحيح");
         setPinInput("");
@@ -157,10 +158,12 @@ export default function SalonStaffKioskPage() {
     }
   };
 
-  const roleBadge: Record<string, string> = {
-    SALON_ADMIN: "أدمن المركز",
-    RECEPTIONIST: "استقبال وكاشير",
-    STAFF: "أخصائي / طاقم",
+  const roleStyle = (role: string) => {
+    const r = normalizeRole(role);
+    if (r === "SALON_ADMIN" || r === "OWNER") return "bg-amber-500/20 border-amber-400/50 text-amber-200";
+    if (r === "COORDINATOR") return "bg-sky-500/20 border-sky-400/50 text-sky-200";
+    if (r === "CASHIER") return "bg-emerald-500/20 border-emerald-400/50 text-emerald-200";
+    return "bg-rose-500/20 border-rose-400/50 text-rose-200";
   };
 
   if (loading) {
@@ -361,13 +364,13 @@ export default function SalonStaffKioskPage() {
               </div>
               <div>
                 <div className="font-black text-base text-white">{acc.name}</div>
-                <div className="text-xs font-bold text-amber-300 mt-0.5">
-                  {acc.title || roleBadge[acc.role] || acc.role}
+                <div className="text-xs font-bold text-slate-300 mt-0.5">
+                  {acc.title || getRoleLabelAr(acc.role)}
                 </div>
               </div>
-              <span className="px-3 py-1 rounded-full bg-teal-500/25 border border-teal-400/40 text-teal-200 text-[11px] font-black inline-flex items-center gap-1">
+              <span className={`px-3 py-1 rounded-full border text-[11px] font-black inline-flex items-center gap-1 ${roleStyle(acc.role)}`}>
                 <KeyRound size={12} />
-                <span>دخول بالـ PIN</span>
+                <span>{getRoleLabelAr(acc.role)}</span>
               </span>
             </button>
           ))}
@@ -406,7 +409,7 @@ export default function SalonStaffKioskPage() {
                 )}
               </div>
               <div className="text-base font-black text-white">{selectedStaff.name}</div>
-              <div className="text-xs text-slate-400">{selectedStaff.title || roleBadge[selectedStaff.role]}</div>
+              <div className="text-xs text-slate-400">{selectedStaff.title || getRoleLabelAr(selectedStaff.role)}</div>
             </div>
 
             {/* PIN Dots Display */}

@@ -9,19 +9,20 @@ generator client {
 
 // ── ADMIN & SALON USERS ──────────────────────────────────────
 model User {
-  id        String   @id @default(uuid())
-  username  String   @unique
-  password  String
-  pinCode   String
-  name      String
-  title     String?  // e.g. "مدير المركز", "كاشير", "أخصائية تجميل"
-  role      String   @default("SALON_ADMIN") // OWNER, SALON_ADMIN, RECEPTIONIST, STAFF
-  salonId   String?
-  salon     Salon?   @relation(fields: [salonId], references: [id], onDelete: Cascade)
-  isActive  Boolean  @default(true)
-  avatarUrl String?
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
+  id            String   @id @default(uuid())
+  username      String   @unique
+  password      String
+  pinCode       String
+  name          String
+  title         String?  // e.g. "مدير المركز", "منسق", "كاشير", "أخصائية تجميل"
+  role          String   @default("SALON_ADMIN") // OWNER, SALON_ADMIN, COORDINATOR, CASHIER, SPECIALIST
+  salonId       String?
+  salon         Salon?   @relation(fields: [salonId], references: [id], onDelete: Cascade)
+  staffMemberId String?
+  isActive      Boolean  @default(true)
+  avatarUrl     String?
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
 }
 
 // ── SALON PROFILE ─────────────────────────────────────────────

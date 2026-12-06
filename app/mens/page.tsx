@@ -116,6 +116,11 @@ export default function MensPage() {
                     <span>{salon.rating.toFixed(1)}</span>
                     <span className="text-gray-400">({salon.reviewCount})</span>
                   </div>
+                  {salon.logoUrl && (
+                    <div className="absolute bottom-2.5 right-2.5 w-14 h-14 rounded-2xl bg-white p-1 border-2 border-white shadow-lg overflow-hidden">
+                      <img src={salon.logoUrl} alt="" className="w-full h-full object-cover rounded-xl" />
+                    </div>
+                  )}
                 </div>
                 <div className="p-4">
                   <h3 className="font-black text-gray-900 text-base mb-1.5">{salon.nameAr || salon.name}</h3>

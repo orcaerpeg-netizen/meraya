@@ -3,7 +3,7 @@ import { NextRequest, NextResponse } from "next/server";
 export const dynamic = "force-dynamic";
 
 export async function GET(req: NextRequest) {
-  const defaultHost = (process.env.NEXT_PUBLIC_APP_URL || "https://meraya-app.vercel.app")
+  const defaultHost = (process.env.NEXT_PUBLIC_APP_URL || "https://meraya-ivory.vercel.app")
     .replace(/^https?:\/\//i, "")
     .replace(/\/+$/, "");
   const host =

@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
-import { buildTempAvatar } from "@/lib/avatars";
+import { ensureSalonAccountsAndStaff } from "@/lib/salon-provisioning";
+import { getCoverForSubCategory } from "@/lib/role-routing";
 
 export const dynamic = "force-dynamic";
 
@@ -59,42 +60,14 @@ export async function POST(req: NextRequest) {
       data.slug = base || `salon-${Date.now().toString().slice(-5)}`;
     }
 
+    if (!data.coverUrl) {
+      data.coverUrl = getCoverForSubCategory(data.subCategory, data.gender);
+    }
+
     const salon = await (prisma as any).salon.create({ data });
 
-    // Auto-create unified admin + kiosk staff accounts for the newly added salon
-    const display = salon.nameAr || salon.name;
-    const isLadies = salon.gender === "WOMENS";
-    const defaults = [
-      {
-        username: salon.slug,
-        password: "123456789",
-        pinCode: "157230",
-        name: `مدير ${display}`,
-        title: "أدمن المركز",
-        role: "SALON_ADMIN",
-        avatarUrl: buildTempAvatar(display, 0),
-        salonId: salon.id,
-        isActive: true,
-      },
-      {
-        username: `${salon.slug}-rec`,
-        password: "123456789",
-        pinCode: "111111",
-        name: isLadies ? "الاستقبال والكاشير" : "الاستقبال",
-        title: "كاشير واستقبال",
-        role: "RECEPTIONIST",
-        avatarUrl: buildTempAvatar("ر", 1),
-        salonId: salon.id,
-        isActive: true,
-      },
-    ];
-    for (const acc of defaults) {
-      await (prisma as any).user.upsert({
-        where: { username: acc.username },
-        update: {},
-        create: acc,
-      });
-    }
+    // Auto-create unified Admin + Coordinator + Cashier + 3 Specialists accounts for the newly added salon
+    await ensureSalonAccountsAndStaff(prisma, salon);
 
     return NextResponse.json({ success: true, salon });
   } catch (err: any) {

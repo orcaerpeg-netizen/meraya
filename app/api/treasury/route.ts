@@ -1,9 +1,21 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
+import { normalizeRole } from "@/lib/role-routing";
 
 export const dynamic = "force-dynamic";
 
 export async function GET(req: NextRequest) {
+  const callerRoleHeader = req.headers.get("x-meraya-role");
+  if (callerRoleHeader) {
+    const r = normalizeRole(callerRoleHeader);
+    if (r === "COORDINATOR" || r === "SPECIALIST") {
+      return NextResponse.json(
+        { error: "هذه الشاشة غير مصرح بها للمنسق أو المتخصص" },
+        { status: 403 }
+      );
+    }
+  }
+
   const { searchParams } = req.nextUrl;
   const from = searchParams.get("from");
   const to = searchParams.get("to");
@@ -28,6 +40,13 @@ export async function GET(req: NextRequest) {
 }
 
 export async function POST(req: NextRequest) {
+  const callerRoleHeader = req.headers.get("x-meraya-role");
+  if (callerRoleHeader) {
+    const r = normalizeRole(callerRoleHeader);
+    if (r !== "OWNER" && r !== "SALON_ADMIN" && r !== "CASHIER") {
+      return NextResponse.json({ error: "غير مصرح بتسجيل حركات الخزينة" }, { status: 403 });
+    }
+  }
   const body = await req.json();
   const tx = await (prisma as any).treasuryTransaction.create({ data: body });
   return NextResponse.json({ success: true, transaction: tx });

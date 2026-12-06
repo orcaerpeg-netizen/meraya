@@ -1,6 +1,7 @@
 "use client";
 import { useState, useEffect, useRef } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import {
   Scissors, Eye, EyeOff, LogOut, LayoutDashboard, Store,
   Users, Calendar, DollarSign, Settings, Plus, Edit,
@@ -9,6 +10,7 @@ import {
   KeyRound, Power, Search, Copy, ExternalLink
 } from "lucide-react";
 import { AVATAR_PRESETS } from "@/lib/avatars";
+import { getDashboardPathForUser, getRoleLabelAr, isAdminRole, normalizeRole } from "@/lib/role-routing";
 
 type SalonSummary = {
   id: string;
@@ -95,6 +97,7 @@ function ImageUploader({ value, onChange, label }: { value: string; onChange: (u
 }
 
 export default function AdminPage() {
+  const router = useRouter();
   const [currentUser, setCurrentUser] = useState<CurrentUser | null>(null);
   // Maestro can switch into any salon context temporarily ("Impersonate / Manage Salon")
   const [managedSalon, setManagedSalon] = useState<SalonSummary | null>(null);
@@ -145,7 +148,7 @@ export default function AdminPage() {
   const [userModal, setUserModal] = useState(false);
   const [editingUser, setEditingUser] = useState<any>(null);
   const [userForm, setUserForm] = useState({
-    username: "", password: "123456789", pinCode: "111111", name: "", title: "طاقم العمل", role: "STAFF", avatarUrl: AVATAR_PRESETS[1],
+    username: "", password: "123456789", pinCode: "333333", name: "", title: "متخصص", role: "SPECIALIST", avatarUrl: AVATAR_PRESETS[2],
   });
 
   // Self Security / Profile Update State
@@ -164,6 +167,10 @@ export default function AdminPage() {
     if (saved) {
       try {
         const parsed = JSON.parse(saved);
+        if (!isAdminRole(parsed.role)) {
+          router.replace(getDashboardPathForUser(parsed));
+          return;
+        }
         setCurrentUser(parsed);
         setProfileForm({
           name: parsed.name || "",
@@ -174,7 +181,7 @@ export default function AdminPage() {
         });
       } catch {}
     }
-  }, []);
+  }, [router]);
 
   const isOwner = currentUser?.role === "OWNER";
   const activeSalon = isOwner ? managedSalon : currentUser?.salon || null;
@@ -193,7 +200,7 @@ export default function AdminPage() {
       const [salonsRes, aptsRes, txRes, usersRes, svcRes] = await Promise.all([
         fetch(isOwner ? "/api/salons?includeInactive=1&limit=200" : `/api/salons?limit=200`),
         fetch(`/api/appointments?${qsSalon}`),
-        fetch(`/api/treasury?${qsSalon}`),
+        fetch(`/api/treasury?${qsSalon}`, { headers: { "x-meraya-role": currentUser.role || "SALON_ADMIN" } }),
         fetch(`/api/auth/users?${qsSalon}`),
         activeSalonId ? fetch(`/api/services?${qsSalon}`) : Promise.resolve(null),
       ]);
@@ -227,6 +234,11 @@ export default function AdminPage() {
     const data = await res.json();
     setLoginLoading(false);
     if (data.success) {
+      localStorage.setItem("meraya_admin_user", JSON.stringify(data.user));
+      if (!isAdminRole(data.user.role)) {
+        router.replace(getDashboardPathForUser(data.user));
+        return;
+      }
       setCurrentUser(data.user);
       setManagedSalon(null);
       setProfileForm({
@@ -236,7 +248,6 @@ export default function AdminPage() {
         pinCode: "",
         avatarUrl: data.user.avatarUrl || AVATAR_PRESETS[0],
       });
-      localStorage.setItem("meraya_admin_user", JSON.stringify(data.user));
     } else {
       setLoginError(data.error || "بيانات الدخول غلط");
     }
@@ -457,13 +468,14 @@ export default function AdminPage() {
     PENDING: "bg-yellow-100 text-yellow-700",
     CONFIRMED: "bg-blue-100 text-blue-700",
     IN_PROGRESS: "bg-purple-100 text-purple-700",
+    READY_FOR_CASHIER: "bg-emerald-100 text-emerald-700",
     DONE: "bg-green-100 text-green-700",
     CANCELLED: "bg-red-100 text-red-700",
     NO_SHOW: "bg-gray-100 text-gray-500",
   };
   const statusLabel: Record<string, string> = {
     PENDING: "قيد الانتظار", CONFIRMED: "مؤكد", IN_PROGRESS: "جاري",
-    DONE: "منتهي", CANCELLED: "ملغي", NO_SHOW: "لم يحضر",
+    READY_FOR_CASHIER: "عند الكاشير", DONE: "منتهي", CANCELLED: "ملغي", NO_SHOW: "لم يحضر",
   };
 
   // Tabs dynamically adapt to Maestro Global View vs Specific Salon View
@@ -691,14 +703,34 @@ export default function AdminPage() {
 
           <div className="flex flex-wrap items-center gap-2">
             {activeSalon && (
-              <button
-                type="button"
-                onClick={() => openStaffKioskForSalon(activeSalon.slug)}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-xs font-black shadow-sm transition cursor-pointer"
-              >
-                <KeyRound size={13} />
-                <span>فتح شاشة دخول الطاقم (PIN)</span>
-              </button>
+              <>
+                <Link
+                  href={`/salon/${activeSalon.slug}/coordinator`}
+                  className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-sky-50 text-sky-800 border border-sky-200 text-xs font-black hover:bg-sky-100 transition"
+                >
+                  <span>شاشة المنسق</span>
+                </Link>
+                <Link
+                  href={`/salon/${activeSalon.slug}/chair`}
+                  className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-rose-50 text-rose-800 border border-rose-200 text-xs font-black hover:bg-rose-100 transition"
+                >
+                  <span>شاشة المتخصص</span>
+                </Link>
+                <Link
+                  href={`/salon/${activeSalon.slug}/pos`}
+                  className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-emerald-50 text-emerald-800 border border-emerald-200 text-xs font-black hover:bg-emerald-100 transition"
+                >
+                  <span>شاشة الكاشير</span>
+                </Link>
+                <button
+                  type="button"
+                  onClick={() => openStaffKioskForSalon(activeSalon.slug)}
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-xs font-black shadow-sm transition cursor-pointer"
+                >
+                  <KeyRound size={13} />
+                  <span>بوابة دخول الطاقم (PIN)</span>
+                </button>
+              </>
             )}
             <Link href="/" target="_blank" className="text-xs px-3 py-1.5 rounded-xl bg-gray-100 hover:bg-gray-200 text-gray-700 font-bold transition">
               عرض المنصة ↗
@@ -1158,12 +1190,12 @@ export default function AdminPage() {
                       onClick={() => {
                         setEditingUser(null);
                         setUserForm({
-                          username: activeSalon ? `${activeSalon.slug}-staff-${users.length + 1}` : "",
+                          username: activeSalon ? `${activeSalon.slug}-sp-${users.length + 1}` : "",
                           password: "123456789",
-                          pinCode: "111111",
+                          pinCode: "666666",
                           name: "",
-                          title: "أخصائي تجميل",
-                          role: activeSalon ? "STAFF" : "SALON_ADMIN",
+                          title: "متخصص تجميل",
+                          role: activeSalon ? "SPECIALIST" : "SALON_ADMIN",
                           avatarUrl: AVATAR_PRESETS[(users.length + 1) % AVATAR_PRESETS.length],
                         });
                         setUserModal(true);
@@ -1185,9 +1217,20 @@ export default function AdminPage() {
                         {u.avatarUrl ? <img src={u.avatarUrl} alt="" className="w-full h-full object-cover" /> : u.name.charAt(0)}
                       </div>
                       <div>
-                        <div className="font-bold text-gray-900 text-sm">{u.name}</div>
+                        <div className="flex flex-wrap items-center gap-2">
+                          <span className="font-bold text-gray-900 text-sm">{u.name}</span>
+                          <span className={`px-2 py-0.5 rounded-full text-[10px] font-black ${
+                            normalizeRole(u.role) === "OWNER" ? "bg-amber-100 text-amber-800" :
+                            normalizeRole(u.role) === "SALON_ADMIN" ? "bg-teal-100 text-teal-800" :
+                            normalizeRole(u.role) === "COORDINATOR" ? "bg-sky-100 text-sky-800" :
+                            normalizeRole(u.role) === "CASHIER" ? "bg-emerald-100 text-emerald-800" :
+                            "bg-rose-100 text-rose-800"
+                          }`}>
+                            {getRoleLabelAr(u.role)}
+                          </span>
+                        </div>
                         <div className="text-xs text-gray-400">
-                          @{u.username} • {u.title || u.role}
+                          @{u.username} • {u.title || getRoleLabelAr(u.role)}
                           {!activeSalon && u.salon && ` • ${u.salon.nameAr || u.salon.name}`}
                         </div>
                       </div>
@@ -1326,10 +1369,14 @@ export default function AdminPage() {
                 <div>كلمة المرور: <strong className="font-mono">123456789</strong></div>
                 <div>كود الأمان (PIN): <strong className="font-mono">157230</strong></div>
               </div>
-              <div className="p-3 rounded-2xl bg-amber-50 border border-amber-200 space-y-1">
-                <div className="font-black text-amber-900">2) شاشة دخول الطاقم السريعة بالأفاتار والـ PIN:</div>
+              <div className="p-3 rounded-2xl bg-amber-50 border border-amber-200 space-y-1.5">
+                <div className="font-black text-amber-900">2) حسابات الطاقم الموحدة (PIN على شاشة الطاقم):</div>
                 <div>الرابط المباشر: <strong className="font-mono" dir="ltr">/salon/{credSalon.slug}/staff</strong></div>
-                <div>PIN الاستقبال: <strong className="font-mono">111111</strong> • PIN الأخصائي: <strong className="font-mono">222222</strong></div>
+                <div className="grid grid-cols-1 gap-1 pt-1 text-[11px]">
+                  <div>• منسق الحجز (<strong className="font-mono">{credSalon.slug}-coord</strong>): PIN <strong className="font-mono">111111</strong></div>
+                  <div>• كاشير POS (<strong className="font-mono">{credSalon.slug}-pos</strong>): PIN <strong className="font-mono">222222</strong></div>
+                  <div>• متخصص 1..3 (<strong className="font-mono">{credSalon.slug}-sp1 / sp2 / sp3</strong>): PINs <strong className="font-mono">333333 • 444444 • 555555</strong></div>
+                </div>
               </div>
               <div className="flex gap-2">
                 <button
@@ -1343,7 +1390,7 @@ export default function AdminPage() {
                   type="button"
                   onClick={() => {
                     navigator.clipboard?.writeText(
-                      `${credSalon.nameAr || credSalon.name}\nرابط الإدارة: ${window.location.origin}/admin\nاليوزر: ${credSalon.slug}\nالباسوورد: 123456789\nPIN الأدمن: 157230\nرابط شاشة الطاقم: ${window.location.origin}/salon/${credSalon.slug}/staff`
+                      `${credSalon.nameAr || credSalon.name}\nرابط الإدارة: ${window.location.origin}/admin\nالأدمن: ${credSalon.slug} / 123456789 / PIN: 157230\nشاشة الطاقم: ${window.location.origin}/salon/${credSalon.slug}/staff\nمنسق: 111111 | كاشير: 222222 | متخصصين: 333333, 444444, 555555`
                     );
                     notify("تم نسخ بيانات المركز للحافظة");
                   }}
@@ -1490,10 +1537,11 @@ export default function AdminPage() {
                 <input className="inp" placeholder={editingUser ? "كلمة مرور جديدة (اختياري)" : "كلمة المرور *"} value={userForm.password} onChange={(e) => setUserForm({ ...userForm, password: e.target.value })} required={!editingUser} />
                 <input className="inp tracking-widest" maxLength={8} placeholder={editingUser ? "PIN جديد (اختياري)" : "كود الـ PIN *"} value={userForm.pinCode} onChange={(e) => setUserForm({ ...userForm, pinCode: e.target.value.replace(/\D/g, "") })} required={!editingUser} />
               </div>
-              <select className="inp" value={userForm.role} onChange={(e) => setUserForm({ ...userForm, role: e.target.value })}>
-                <option value="STAFF">طاقم عمل / أخصائي</option>
-                <option value="RECEPTIONIST">استقبال وكاشير</option>
-                <option value="SALON_ADMIN">أدمن مركز</option>
+              <select className="inp" value={normalizeRole(userForm.role)} onChange={(e) => setUserForm({ ...userForm, role: e.target.value })}>
+                <option value="SPECIALIST">متخصص / أخصائي كرسي (شاشة المتخصص)</option>
+                <option value="COORDINATOR">منسق الحجز والطاقم (شاشة المنسق)</option>
+                <option value="CASHIER">كاشير ونقطة البيع (شاشة POS)</option>
+                <option value="SALON_ADMIN">أدمن مركز (صلاحية إدارة كاملة للمركز)</option>
               </select>
               <div>
                 <div className="font-bold text-gray-600 mb-1.5">أفاتار الموظف على شاشة الـ PIN:</div>

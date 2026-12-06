@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { buildTempAvatar } from "@/lib/avatars";
+import { normalizeRole, getRoleLabelAr } from "@/lib/role-routing";
 
 export const dynamic = "force-dynamic";
 
@@ -20,6 +21,7 @@ export async function GET(req: NextRequest) {
         title: true,
         role: true,
         salonId: true,
+        staffMemberId: true,
         avatarUrl: true,
         isActive: true,
         createdAt: true,
@@ -35,26 +37,59 @@ export async function GET(req: NextRequest) {
 export async function POST(req: NextRequest) {
   try {
     const body = await req.json();
-    const { username, password, pinCode, name, title, role, salonId, avatarUrl, callerRole, callerSalonId } = body;
+    const {
+      username,
+      password,
+      pinCode,
+      name,
+      title,
+      role,
+      salonId,
+      staffMemberId,
+      avatarUrl,
+      callerRole,
+      callerSalonId,
+    } = body;
 
+    const normCaller = normalizeRole(callerRole);
     const canManage =
-      callerRole === "OWNER" ||
-      (callerRole === "SALON_ADMIN" && callerSalonId && salonId === callerSalonId);
+      normCaller === "OWNER" ||
+      (normCaller === "SALON_ADMIN" && callerSalonId && salonId === callerSalonId);
 
     if (!canManage) {
       return NextResponse.json({ error: "غير مصرح بإضافة حسابات لهذا المركز" }, { status: 403 });
     }
 
-    const safeRole = callerRole === "OWNER" ? (role || "SALON_ADMIN") : (role === "OWNER" ? "STAFF" : role || "STAFF");
+    const reqRole = normalizeRole(role || "SPECIALIST");
+    const safeRole = normCaller === "OWNER" ? reqRole : reqRole === "OWNER" ? "SPECIALIST" : reqRole;
+
+    let linkedStaffId: string | null = staffMemberId || null;
+    if (safeRole === "SPECIALIST" && salonId && !linkedStaffId) {
+      const salon = await (prisma as any).salon.findUnique({ where: { id: salonId } });
+      const createdStaff = await (prisma as any).staffMember.create({
+        data: {
+          salonId,
+          name: String(name).trim(),
+          title: title || "أخصائي / متخصص",
+          gender: salon?.gender === "WOMENS" ? "FEMALE" : "MALE",
+          avatarUrl: avatarUrl || buildTempAvatar(name || "S", Math.floor(Math.random() * 6)),
+          rating: 4.9,
+          isActive: true,
+        },
+      });
+      linkedStaffId = createdStaff.id;
+    }
+
     const user = await (prisma as any).user.create({
       data: {
         username: String(username).trim(),
         password: password || "123456789",
-        pinCode: pinCode || "111111",
+        pinCode: pinCode || "333333",
         name: String(name).trim(),
-        title: title || (safeRole === "SALON_ADMIN" ? "مدير المركز" : safeRole === "RECEPTIONIST" ? "الاستقبال" : "طاقم عمل"),
+        title: title || getRoleLabelAr(safeRole),
         role: safeRole,
         salonId: salonId || null,
+        staffMemberId: linkedStaffId,
         avatarUrl: avatarUrl || buildTempAvatar(name || "U", Math.floor(Math.random() * 6)),
         isActive: true,
       },
@@ -68,13 +103,28 @@ export async function POST(req: NextRequest) {
 export async function PATCH(req: NextRequest) {
   try {
     const body = await req.json();
-    const { id, isActive, password, pinCode, name, title, role, avatarUrl, callerRole, callerId, callerSalonId } = body;
+    const {
+      id,
+      isActive,
+      password,
+      pinCode,
+      name,
+      title,
+      role,
+      staffMemberId,
+      avatarUrl,
+      callerRole,
+      callerId,
+      callerSalonId,
+    } = body;
 
     const target = await (prisma as any).user.findUnique({ where: { id } });
     if (!target) return NextResponse.json({ error: "الحساب غير موجود" }, { status: 404 });
 
-    const isOwner = callerRole === "OWNER";
-    const isSalonAdmin = callerRole === "SALON_ADMIN" && callerSalonId && target.salonId === callerSalonId && target.role !== "OWNER";
+    const normCaller = normalizeRole(callerRole);
+    const isOwner = normCaller === "OWNER";
+    const isSalonAdmin =
+      normCaller === "SALON_ADMIN" && callerSalonId && target.salonId === callerSalonId && target.role !== "OWNER";
     const isSelf = callerId === id;
 
     if (!isOwner && !isSalonAdmin && !isSelf) {
@@ -88,7 +138,12 @@ export async function PATCH(req: NextRequest) {
     if (name && name.trim()) data.name = name.trim();
     if (title !== undefined) data.title = title;
     if (avatarUrl !== undefined) data.avatarUrl = avatarUrl;
-    if (role && isOwner) data.role = role;
+    if (staffMemberId !== undefined && (isOwner || isSalonAdmin)) {
+      data.staffMemberId = staffMemberId || null;
+    }
+    if (role && (isOwner || (isSalonAdmin && normalizeRole(role) !== "OWNER"))) {
+      data.role = normalizeRole(role);
+    }
 
     const user = await (prisma as any).user.update({
       where: { id },
@@ -100,6 +155,7 @@ export async function PATCH(req: NextRequest) {
         title: true,
         role: true,
         salonId: true,
+        staffMemberId: true,
         avatarUrl: true,
         isActive: true,
       },
@@ -117,9 +173,10 @@ export async function DELETE(req: NextRequest) {
     if (!target) return NextResponse.json({ error: "غير موجود" }, { status: 404 });
     if (target.role === "OWNER") return NextResponse.json({ error: "لا يمكن حذف المايسترو" }, { status: 403 });
 
+    const normCaller = normalizeRole(callerRole);
     const allowed =
-      callerRole === "OWNER" ||
-      (callerRole === "SALON_ADMIN" && callerSalonId && target.salonId === callerSalonId);
+      normCaller === "OWNER" ||
+      (normCaller === "SALON_ADMIN" && callerSalonId && target.salonId === callerSalonId);
 
     if (!allowed) return NextResponse.json({ error: "غير مصرح" }, { status: 403 });
 
