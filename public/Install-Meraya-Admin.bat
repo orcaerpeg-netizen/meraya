@@ -9,10 +9,10 @@ echo   جاري تثبيت أيقونة الإدارة على سطح المكت�
 echo =======================================================
 echo.
 
-set "URL=https://meraya-six.vercel.app/admin"
+set "URL=https://meraya-ivory.vercel.app/admin"
 set "ICO=%LOCALAPPDATA%\Meraya\meraya_admin.ico"
 mkdir "%LOCALAPPDATA%\Meraya" 2>nul
-curl -s -L -o "%ICO%" "https://meraya-six.vercel.app/favicon.ico"
+curl -s -L -o "%ICO%" "https://meraya-ivory.vercel.app/favicon.ico"
 
 set "BROWSER="
 if exist "%ProgramFiles%\Google\Chrome\Application\chrome.exe" set "BROWSER=%ProgramFiles%\Google\Chrome\Application\chrome.exe"
