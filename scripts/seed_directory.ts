@@ -35,6 +35,13 @@ function estimatePrice(idx: number, subcat: string): number {
   return [250, 400, 550, 300][idx % 4];
 }
 
+const REAL_SALON_COVERS: Record<string, string> = {
+  "alfred-and-mina-beauty-salon": "/salons/covers/cover-alfred-and-mina.jpg",
+  "shamah-clinics-sheikh-zayed": "/salons/covers/cover-shamah-clinics.jpg",
+  "5-beauty-spa": "/salons/covers/cover-5beauty.jpg",
+  "inas-khedr-hair-salon": "/salons/covers/cover-inas-khedr.jpg",
+};
+
 function getPioneerAssets(slug: string, gender: string, subCategory?: string | null) {
   const s = slug.toLowerCase();
   if (s.includes("dakn")) {
@@ -48,7 +55,7 @@ function getPioneerAssets(slug: string, gender: string, subCategory?: string | n
   }
   return {
     logoUrl: null,
-    coverUrl: getCoverForSubCategory(subCategory, gender),
+    coverUrl: getCoverForSubCategory(subCategory, gender, 0),
   };
 }
 
@@ -84,7 +91,13 @@ async function main() {
     const assets = getPioneerAssets(s.slug, s.gender, s.subCategory);
     const patch: any = {};
     if (!s.logoUrl && assets.logoUrl) patch.logoUrl = assets.logoUrl;
-    if (!s.coverUrl && assets.coverUrl) patch.coverUrl = assets.coverUrl;
+    if (
+      !s.coverUrl ||
+      (!s.slug.toLowerCase().includes("hammam") &&
+        (s.coverUrl.includes("hammam") || s.coverUrl === "/salons/covers/cover-spa.jpg"))
+    ) {
+      patch.coverUrl = assets.coverUrl;
+    }
     if (Object.keys(patch).length > 0) {
       await (prisma as any).salon.update({ where: { id: s.id }, data: patch });
     }
@@ -98,7 +111,8 @@ async function main() {
   const usedSlugs = new Set<string>(existingSalons.map((s: any) => s.slug));
 
   let imported = 0;
-  for (const rec of records) {
+  for (let i = 0; i < records.length; i++) {
+    const rec = records[i];
     let slug = slugify(rec.en_name, rec.id);
     if (usedSlugs.has(slug)) {
       const existing = existingSalons.find((s: any) => s.slug === slug);
@@ -116,9 +130,14 @@ async function main() {
       rec.prices && !rec.prices.includes("غير متوفر") ? rec.prices : "",
     ].filter(Boolean);
 
-    const logoFile = path.join(process.cwd(), "public", "salons", "logos", `${slug}.png`);
-    const logoUrl = fs.existsSync(logoFile) ? `/salons/logos/${slug}.png` : null;
-    const coverUrl = getCoverForSubCategory(subcat, "WOMENS");
+    const cleanLogoSlug = slug.replace(/-+$/, "");
+    const logoFile = fs.existsSync(path.join(process.cwd(), "public", "salons", "logos", `${slug}.png`))
+      ? `${slug}.png`
+      : fs.existsSync(path.join(process.cwd(), "public", "salons", "logos", `${cleanLogoSlug}.png`))
+        ? `${cleanLogoSlug}.png`
+        : null;
+    const logoUrl = logoFile ? `/salons/logos/${logoFile}` : null;
+    const coverUrl = REAL_SALON_COVERS[cleanLogoSlug] || REAL_SALON_COVERS[slug] || getCoverForSubCategory(subcat, "WOMENS", i);
 
     const salon = await (prisma as any).salon.upsert({
       where: { slug },

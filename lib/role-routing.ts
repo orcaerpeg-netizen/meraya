@@ -81,19 +81,52 @@ export function canAccessRoleWorkspace(
   return r === requiredRole;
 }
 
-export function getCoverForSubCategory(subcat?: string | null, gender?: string | null): string {
+const COVER_POOLS = {
+  clinic: [
+    "/salons/covers/cover-clinic.jpg",
+    "/salons/covers/cover-clinic-2.jpg",
+    "/salons/covers/cover-clinic-3.jpg",
+  ],
+  nails: [
+    "/salons/covers/cover-nails-lashes.jpg",
+    "/salons/covers/cover-nails-2.jpg",
+    "/salons/covers/cover-nails-3.jpg",
+    "/salons/covers/cover-nails-4.jpg",
+    "/salons/covers/cover-nails-5.jpg",
+    "/salons/covers/cover-nails-6.jpg",
+  ],
+  spa: [
+    "/salons/covers/cover-spa-1.jpg",
+    "/salons/covers/cover-spa-2.jpg",
+    "/salons/covers/cover-spa-3.jpg",
+    "/salons/covers/cover-spa-4.jpg",
+  ],
+  hair: [
+    "/salons/covers/cover-hair-beauty.jpg",
+    "/salons/covers/cover-hair-4.jpg",
+    "/salons/covers/cover-hair-6.jpg",
+    "/salons/covers/cover-hair-7.jpg",
+    "/salons/covers/cover-hair-8.jpg",
+  ],
+};
+
+export function getCoverForSubCategory(
+  subcat?: string | null,
+  gender?: string | null,
+  index = 0
+): string {
   const s = (subcat || "").trim();
   if (s.includes("طبي") || s.includes("عيادة") || s.includes("ليزر")) {
-    return "/salons/covers/cover-clinic.jpg";
+    return COVER_POOLS.clinic[index % COVER_POOLS.clinic.length];
   }
   if (s.includes("أظافر") || s.includes("رموش")) {
-    return "/salons/covers/cover-nails-lashes.jpg";
+    return COVER_POOLS.nails[index % COVER_POOLS.nails.length];
   }
   if (s.includes("سبا") || s.includes("حمام")) {
-    return "/salons/covers/cover-spa.jpg";
+    return COVER_POOLS.spa[index % COVER_POOLS.spa.length];
   }
   if (gender === "MENS") {
     return "/salons/dakn-hero.jpg";
   }
-  return "/salons/covers/cover-hair-beauty.jpg";
+  return COVER_POOLS.hair[index % COVER_POOLS.hair.length];
 }
