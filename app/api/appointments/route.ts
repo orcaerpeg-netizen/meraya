@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
+import { forwardBookingToPartner } from "@/lib/partner-sync";
 
 export const dynamic = "force-dynamic";
 
@@ -158,12 +159,47 @@ export async function POST(req: NextRequest) {
           : undefined,
       },
       include: {
-        salon: { select: { id: true, name: true, nameAr: true, slug: true, logoUrl: true } },
+        salon: true,
         items: { include: { service: true, staff: true } },
       },
     });
 
-    return NextResponse.json({ success: true, appointment });
+    // Live Booking Bridge: forward customer bookings directly into the real connected salon platform
+    let partnerSync: { synced: boolean; partnerBookingNumber?: string; partnerBookingId?: string } = { synced: false };
+    if (!isStaffCreated && appointment.salon?.partnerAppUrl && appointment.salon?.partnerBranchId) {
+      partnerSync = await forwardBookingToPartner(appointment.salon, {
+        appointmentNo: appointment.appointmentNo,
+        customerName: String(customerName).trim(),
+        customerPhone: safePhone,
+        customerEmail: customerEmail || null,
+        date: appointment.date,
+        timeSlot: appointment.timeSlot,
+        notes: notes || null,
+        serviceNames: services.map((srv: any) => srv.nameAr || srv.name),
+        totalPrice,
+        staffName: staffMember?.name || null,
+      });
+
+      if (partnerSync.synced) {
+        await (prisma as any).appointment.update({
+          where: { id: appointment.id },
+          data: {
+            partnerSynced: true,
+            partnerBookingId: partnerSync.partnerBookingNumber || partnerSync.partnerBookingId || null,
+          },
+        });
+      }
+    }
+
+    return NextResponse.json({
+      success: true,
+      appointment: {
+        ...appointment,
+        partnerSynced: partnerSync.synced,
+        partnerBookingNumber: partnerSync.partnerBookingNumber || null,
+      },
+      partnerSync,
+    });
   } catch (err: any) {
     return NextResponse.json({ error: err.message }, { status: 500 });
   }

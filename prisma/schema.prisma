@@ -41,6 +41,10 @@ model Salon {
   instagramUrl String?
   facebookUrl  String?
   websiteUrl   String?
+  partnerAppUrl    String?
+  partnerBranchId  String?
+  partnerBranchCode String?
+  lastSyncedAt     DateTime?
   address      String?
   city         String?
   openTime     String?   // e.g. "09:00"
@@ -140,6 +144,8 @@ model Appointment {
   paymentMethod  String?           // CASH, INSTAPAY, CARD
   notes          String?
   source         String            @default("WEBSITE") // WEBSITE, WHATSAPP, WALK_IN, PHONE
+  partnerBookingId String?
+  partnerSynced  Boolean           @default(false)
   createdAt      DateTime          @default(now())
   updatedAt      DateTime          @updatedAt
   items          AppointmentItem[]

@@ -7,7 +7,7 @@ import {
   Users, Calendar, DollarSign, Settings, Plus, Edit,
   Trash2, CheckCircle, X, Upload, Star, Clock, MapPin,
   ArrowUp, ArrowDown, Menu, ChevronLeft, Shield, Sparkles,
-  KeyRound, Power, Search, Copy, ExternalLink
+  KeyRound, Power, Search, Copy, ExternalLink, RefreshCw, Zap, Globe
 } from "lucide-react";
 import { AVATAR_PRESETS } from "@/lib/avatars";
 import { getDashboardPathForUser, getRoleLabelAr, isAdminRole, normalizeRole } from "@/lib/role-routing";
@@ -131,10 +131,11 @@ export default function AdminPage() {
     name: "", nameAr: "", slug: "", gender: "WOMENS", subCategory: "صالون شعر وتجميل",
     description: "", phone: "", whatsapp: "", address: "", city: "الشيخ زايد",
     openTime: "10:00", closeTime: "22:00", workDays: "sat,sun,mon,tue,wed,thu,fri",
-    logoUrl: "", coverUrl: "",
+    logoUrl: "", coverUrl: "", websiteUrl: "", partnerAppUrl: "", partnerBranchId: "", partnerBranchCode: "",
   });
 
   const [credSalon, setCredSalon] = useState<any>(null);
+  const [syncingTarget, setSyncingTarget] = useState<string | null>(null);
 
   const [serviceModal, setServiceModal] = useState(false);
   const [editingService, setEditingService] = useState<any>(null);
@@ -300,6 +301,31 @@ export default function AdminPage() {
     if (data.success) {
       await loadAll();
       notify(`${!salon.isActive ? "✅ تم تفعيل" : "⛔ تم تعطيل"} مركز ${salon.nameAr || salon.name}`);
+    }
+  }
+
+  async function handleSyncPartner(salonId?: string) {
+    const key = salonId || "ALL";
+    setSyncingTarget(key);
+    try {
+      const res = await fetch("/api/salons/sync-partner", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(salonId ? { salonId } : { syncAll: true }),
+      });
+      const data = await res.json();
+      if (data.success) {
+        await loadAll();
+        notify(
+          salonId
+            ? `⚡ تمت المزامنة الحية (${data.syncedServices || 0} خدمة • ${data.syncedStaff || 0} متخصص)`
+            : `⚡ تمت مزامنة ${data.count || 0} مراكز متصلة بالمنصة بنجاح`
+        );
+      } else {
+        notify(data.error || "تعذر الاتصال بتطبيق الشريك حالياً");
+      }
+    } finally {
+      setSyncingTarget(null);
     }
   }
 
@@ -842,22 +868,33 @@ export default function AdminPage() {
                   </h2>
                   <p className="text-xs text-gray-500">فعّل أو عطّل أي مركز بضغطة واحدة، أو اعرض بيانات الدخول الموحدة وادخل لوحته</p>
                 </div>
-                <button
-                  onClick={() => {
-                    setEditingSalon(null);
-                    setSalonForm({
-                      name: "", nameAr: "", slug: "", gender: "WOMENS", subCategory: "صالون شعر وتجميل",
-                      description: "", phone: "", whatsapp: "", address: "", city: "الشيخ زايد",
-                      openTime: "10:00", closeTime: "22:00", workDays: "sat,sun,mon,tue,wed,thu,fri",
-                      logoUrl: "", coverUrl: "",
-                    });
-                    setSalonModal(true);
-                  }}
-                  className="btn-teal flex items-center gap-2 px-4 py-2.5 text-xs font-black"
-                >
-                  <Plus size={16} />
-                  <span>إضافة مركز جديد + حساباته</span>
-                </button>
+                <div className="flex flex-wrap items-center gap-2">
+                  <button
+                    type="button"
+                    disabled={syncingTarget === "ALL"}
+                    onClick={() => handleSyncPartner()}
+                    className="px-4 py-2.5 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-black inline-flex items-center gap-2 shadow-sm cursor-pointer disabled:opacity-50"
+                  >
+                    <RefreshCw size={14} className={syncingTarget === "ALL" ? "animate-spin" : ""} />
+                    <span>{syncingTarget === "ALL" ? "جاري المزامنة..." : "مزامنة الشركاء لايف"}</span>
+                  </button>
+                  <button
+                    onClick={() => {
+                      setEditingSalon(null);
+                      setSalonForm({
+                        name: "", nameAr: "", slug: "", gender: "WOMENS", subCategory: "صالون شعر وتجميل",
+                        description: "", phone: "", whatsapp: "", address: "", city: "الشيخ زايد",
+                        openTime: "10:00", closeTime: "22:00", workDays: "sat,sun,mon,tue,wed,thu,fri",
+                        logoUrl: "", coverUrl: "", websiteUrl: "", partnerAppUrl: "", partnerBranchId: "", partnerBranchCode: "",
+                      });
+                      setSalonModal(true);
+                    }}
+                    className="btn-teal flex items-center gap-2 px-4 py-2.5 text-xs font-black"
+                  >
+                    <Plus size={16} />
+                    <span>إضافة مركز جديد + حساباته</span>
+                  </button>
+                </div>
               </div>
 
               {/* Search & Filter */}
@@ -941,11 +978,29 @@ export default function AdminPage() {
                           <span className="text-[10px] font-mono bg-gray-100 text-gray-600 px-2 py-0.5 rounded">
                             @{salon.slug}
                           </span>
+                          {salon.partnerAppUrl && (
+                            <span className="inline-flex items-center gap-1 text-[10px] font-black bg-emerald-50 text-emerald-700 border border-emerald-200 px-2 py-0.5 rounded-full">
+                              <Zap size={10} />
+                              <span>مرتبط: {salon.partnerAppUrl.replace(/^https?:\/\//, "")}</span>
+                            </span>
+                          )}
                         </div>
                       </div>
                     </div>
 
                     <div className="flex flex-wrap items-center gap-1.5">
+                      {salon.partnerAppUrl && (
+                        <button
+                          type="button"
+                          disabled={syncingTarget === salon.id}
+                          onClick={() => handleSyncPartner(salon.id)}
+                          className="px-3 py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 text-xs font-black inline-flex items-center gap-1 cursor-pointer transition disabled:opacity-50"
+                          title="سحب أحدث الخدمات والأسعار والكباتن من التطبيق المرتبط"
+                        >
+                          <RefreshCw size={12} className={syncingTarget === salon.id ? "animate-spin" : ""} />
+                          <span>مزامنة</span>
+                        </button>
+                      )}
                       <button
                         type="button"
                         onClick={() => toggleSalonActive(salon)}
@@ -1452,6 +1507,49 @@ export default function AdminPage() {
                 <div className="col-span-2">
                   <label className="block text-gray-700 font-semibold text-xs mb-1.5">وصف المركز</label>
                   <textarea className="inp resize-none" rows={2} value={salonForm.description || ""} onChange={(e) => setSalonForm({ ...salonForm, description: e.target.value })} />
+                </div>
+                <div className="col-span-2 p-3 rounded-2xl bg-emerald-50/60 border border-emerald-200 space-y-2.5">
+                  <div className="text-xs font-black text-emerald-800 flex items-center gap-1.5">
+                    <Zap size={13} />
+                    <span>ربط التطبيق الرسمي للمركز (Live Sync &amp; Booking Bridge)</span>
+                  </div>
+                  <div className="grid grid-cols-2 gap-2">
+                    <div className="col-span-2">
+                      <label className="block text-gray-700 font-semibold text-[11px] mb-1">رابط التطبيق الرسمي (partnerAppUrl / websiteUrl)</label>
+                      <input
+                        className="inp font-mono text-xs"
+                        type="url"
+                        dir="ltr"
+                        placeholder="https://waleedaljezery.vercel.app"
+                        value={salonForm.partnerAppUrl || salonForm.websiteUrl || ""}
+                        onChange={(e) =>
+                          setSalonForm({ ...salonForm, partnerAppUrl: e.target.value, websiteUrl: e.target.value })
+                        }
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-gray-700 font-semibold text-[11px] mb-1">معرّف الفرع (partnerBranchId)</label>
+                      <input
+                        className="inp font-mono text-xs"
+                        type="text"
+                        dir="ltr"
+                        placeholder="br_..."
+                        value={salonForm.partnerBranchId || ""}
+                        onChange={(e) => setSalonForm({ ...salonForm, partnerBranchId: e.target.value })}
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-gray-700 font-semibold text-[11px] mb-1">كود الفرع (partnerBranchCode)</label>
+                      <input
+                        className="inp font-mono text-xs"
+                        type="text"
+                        dir="ltr"
+                        placeholder="BR-MALL-ARAB"
+                        value={salonForm.partnerBranchCode || ""}
+                        onChange={(e) => setSalonForm({ ...salonForm, partnerBranchCode: e.target.value })}
+                      />
+                    </div>
+                  </div>
                 </div>
                 <div className="col-span-2">
                   <ImageUploader label="لوجو المركز" value={salonForm.logoUrl || ""} onChange={(url) => setSalonForm({ ...salonForm, logoUrl: url })} />

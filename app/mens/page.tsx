@@ -1,7 +1,7 @@
 "use client";
 import { useState, useEffect } from "react";
 import Link from "next/link";
-import { Scissors, Star, Clock, MapPin, ChevronLeft, Search, Filter } from "lucide-react";
+import { Scissors, Star, Clock, MapPin, ChevronLeft, Search, Filter, Zap, ExternalLink } from "lucide-react";
 
 type Salon = {
   id: string;
@@ -15,6 +15,8 @@ type Salon = {
   city: string | null;
   openTime: string | null;
   closeTime: string | null;
+  websiteUrl?: string | null;
+  partnerAppUrl?: string | null;
   rating: number;
   reviewCount: number;
   services: { id: string; name: string; price: number; duration: number }[];
@@ -138,6 +140,14 @@ export default function MensPage() {
                       <Scissors size={48} className="text-teal-300" />
                     </div>
                   )}
+                  <div className="absolute top-3 left-3 flex flex-wrap gap-1.5">
+                    {salon.partnerAppUrl && (
+                      <span className="bg-emerald-600 text-white text-[10px] font-black px-2.5 py-0.5 rounded-full inline-flex items-center gap-1 shadow">
+                        <Zap size={10} />
+                        متصل لايف
+                      </span>
+                    )}
+                  </div>
                   <div className="absolute top-3 right-3 flex items-center gap-1 bg-white/90 backdrop-blur rounded-full px-2 py-0.5 text-xs font-bold text-amber-600">
                     <Star size={11} fill="currentColor" />
                     <span>{salon.rating.toFixed(1)}</span>
@@ -154,19 +164,33 @@ export default function MensPage() {
                   {salon.address && (
                     <div className="flex items-center gap-1.5 text-gray-400 text-xs mb-2">
                       <MapPin size={12} />
-                      <span>{salon.address}</span>
+                      <span className="line-clamp-1">{salon.address}</span>
                     </div>
                   )}
-                  <div className="flex items-center justify-between pt-2 border-t border-gray-50">
+                  <div className="flex items-center justify-between pt-2 border-t border-gray-50 gap-2">
                     {salon.openTime && (
                       <div className="flex items-center gap-1 text-gray-400 text-xs">
                         <Clock size={12} />
                         <span>{salon.openTime} – {salon.closeTime}</span>
                       </div>
                     )}
-                    <span className="text-teal-600 text-xs font-bold bg-teal-50 px-2.5 py-1 rounded-full">
-                      {salon.services?.length || 0} خدمة
-                    </span>
+                    <div className="flex items-center gap-1.5">
+                      {(salon.partnerAppUrl || salon.websiteUrl) && (
+                        <span
+                          onClick={(e) => {
+                            e.preventDefault();
+                            window.open((salon.partnerAppUrl || salon.websiteUrl)!, "_blank", "noopener,noreferrer");
+                          }}
+                          className="text-amber-800 bg-amber-50 border border-amber-200 text-[11px] font-black px-2 py-1 rounded-full inline-flex items-center gap-1 hover:bg-amber-100"
+                        >
+                          <ExternalLink size={10} />
+                          التطبيق
+                        </span>
+                      )}
+                      <span className="text-teal-600 text-xs font-bold bg-teal-50 px-2.5 py-1 rounded-full">
+                        {salon.services?.length || 0} خدمة
+                      </span>
+                    </div>
                   </div>
                 </div>
               </Link>

@@ -3328,6 +3328,10 @@ export namespace Prisma {
     instagramUrl: string | null
     facebookUrl: string | null
     websiteUrl: string | null
+    partnerAppUrl: string | null
+    partnerBranchId: string | null
+    partnerBranchCode: string | null
+    lastSyncedAt: Date | null
     address: string | null
     city: string | null
     openTime: string | null
@@ -3357,6 +3361,10 @@ export namespace Prisma {
     instagramUrl: string | null
     facebookUrl: string | null
     websiteUrl: string | null
+    partnerAppUrl: string | null
+    partnerBranchId: string | null
+    partnerBranchCode: string | null
+    lastSyncedAt: Date | null
     address: string | null
     city: string | null
     openTime: string | null
@@ -3386,6 +3394,10 @@ export namespace Prisma {
     instagramUrl: number
     facebookUrl: number
     websiteUrl: number
+    partnerAppUrl: number
+    partnerBranchId: number
+    partnerBranchCode: number
+    lastSyncedAt: number
     address: number
     city: number
     openTime: number
@@ -3429,6 +3441,10 @@ export namespace Prisma {
     instagramUrl?: true
     facebookUrl?: true
     websiteUrl?: true
+    partnerAppUrl?: true
+    partnerBranchId?: true
+    partnerBranchCode?: true
+    lastSyncedAt?: true
     address?: true
     city?: true
     openTime?: true
@@ -3458,6 +3474,10 @@ export namespace Prisma {
     instagramUrl?: true
     facebookUrl?: true
     websiteUrl?: true
+    partnerAppUrl?: true
+    partnerBranchId?: true
+    partnerBranchCode?: true
+    lastSyncedAt?: true
     address?: true
     city?: true
     openTime?: true
@@ -3487,6 +3507,10 @@ export namespace Prisma {
     instagramUrl?: true
     facebookUrl?: true
     websiteUrl?: true
+    partnerAppUrl?: true
+    partnerBranchId?: true
+    partnerBranchCode?: true
+    lastSyncedAt?: true
     address?: true
     city?: true
     openTime?: true
@@ -3603,6 +3627,10 @@ export namespace Prisma {
     instagramUrl: string | null
     facebookUrl: string | null
     websiteUrl: string | null
+    partnerAppUrl: string | null
+    partnerBranchId: string | null
+    partnerBranchCode: string | null
+    lastSyncedAt: Date | null
     address: string | null
     city: string | null
     openTime: string | null
@@ -3651,6 +3679,10 @@ export namespace Prisma {
     instagramUrl?: boolean
     facebookUrl?: boolean
     websiteUrl?: boolean
+    partnerAppUrl?: boolean
+    partnerBranchId?: boolean
+    partnerBranchCode?: boolean
+    lastSyncedAt?: boolean
     address?: boolean
     city?: boolean
     openTime?: boolean
@@ -3688,6 +3720,10 @@ export namespace Prisma {
     instagramUrl?: boolean
     facebookUrl?: boolean
     websiteUrl?: boolean
+    partnerAppUrl?: boolean
+    partnerBranchId?: boolean
+    partnerBranchCode?: boolean
+    lastSyncedAt?: boolean
     address?: boolean
     city?: boolean
     openTime?: boolean
@@ -3717,6 +3753,10 @@ export namespace Prisma {
     instagramUrl?: boolean
     facebookUrl?: boolean
     websiteUrl?: boolean
+    partnerAppUrl?: boolean
+    partnerBranchId?: boolean
+    partnerBranchCode?: boolean
+    lastSyncedAt?: boolean
     address?: boolean
     city?: boolean
     openTime?: boolean
@@ -3746,6 +3786,10 @@ export namespace Prisma {
     instagramUrl?: boolean
     facebookUrl?: boolean
     websiteUrl?: boolean
+    partnerAppUrl?: boolean
+    partnerBranchId?: boolean
+    partnerBranchCode?: boolean
+    lastSyncedAt?: boolean
     address?: boolean
     city?: boolean
     openTime?: boolean
@@ -3760,7 +3804,7 @@ export namespace Prisma {
     updatedAt?: boolean
   }
 
-  export type SalonOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "name" | "nameAr" | "slug" | "gender" | "subCategory" | "logoUrl" | "coverUrl" | "description" | "phone" | "whatsapp" | "instagramUrl" | "facebookUrl" | "websiteUrl" | "address" | "city" | "openTime" | "closeTime" | "workDays" | "isActive" | "isFeatured" | "rating" | "reviewCount" | "sortOrder" | "createdAt" | "updatedAt", ExtArgs["result"]["salon"]>
+  export type SalonOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "name" | "nameAr" | "slug" | "gender" | "subCategory" | "logoUrl" | "coverUrl" | "description" | "phone" | "whatsapp" | "instagramUrl" | "facebookUrl" | "websiteUrl" | "partnerAppUrl" | "partnerBranchId" | "partnerBranchCode" | "lastSyncedAt" | "address" | "city" | "openTime" | "closeTime" | "workDays" | "isActive" | "isFeatured" | "rating" | "reviewCount" | "sortOrder" | "createdAt" | "updatedAt", ExtArgs["result"]["salon"]>
   export type SalonInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     users?: boolean | Salon$usersArgs<ExtArgs>
     services?: boolean | Salon$servicesArgs<ExtArgs>
@@ -3800,6 +3844,10 @@ export namespace Prisma {
       instagramUrl: string | null
       facebookUrl: string | null
       websiteUrl: string | null
+      partnerAppUrl: string | null
+      partnerBranchId: string | null
+      partnerBranchCode: string | null
+      lastSyncedAt: Date | null
       address: string | null
       city: string | null
       openTime: string | null
@@ -4256,6 +4304,10 @@ export namespace Prisma {
     readonly instagramUrl: FieldRef<"Salon", 'String'>
     readonly facebookUrl: FieldRef<"Salon", 'String'>
     readonly websiteUrl: FieldRef<"Salon", 'String'>
+    readonly partnerAppUrl: FieldRef<"Salon", 'String'>
+    readonly partnerBranchId: FieldRef<"Salon", 'String'>
+    readonly partnerBranchCode: FieldRef<"Salon", 'String'>
+    readonly lastSyncedAt: FieldRef<"Salon", 'DateTime'>
     readonly address: FieldRef<"Salon", 'String'>
     readonly city: FieldRef<"Salon", 'String'>
     readonly openTime: FieldRef<"Salon", 'String'>
@@ -8597,6 +8649,8 @@ export namespace Prisma {
     paymentMethod: string | null
     notes: string | null
     source: string | null
+    partnerBookingId: string | null
+    partnerSynced: boolean | null
     createdAt: Date | null
     updatedAt: Date | null
   }
@@ -8619,6 +8673,8 @@ export namespace Prisma {
     paymentMethod: string | null
     notes: string | null
     source: string | null
+    partnerBookingId: string | null
+    partnerSynced: boolean | null
     createdAt: Date | null
     updatedAt: Date | null
   }
@@ -8641,6 +8697,8 @@ export namespace Prisma {
     paymentMethod: number
     notes: number
     source: number
+    partnerBookingId: number
+    partnerSynced: number
     createdAt: number
     updatedAt: number
     _all: number
@@ -8677,6 +8735,8 @@ export namespace Prisma {
     paymentMethod?: true
     notes?: true
     source?: true
+    partnerBookingId?: true
+    partnerSynced?: true
     createdAt?: true
     updatedAt?: true
   }
@@ -8699,6 +8759,8 @@ export namespace Prisma {
     paymentMethod?: true
     notes?: true
     source?: true
+    partnerBookingId?: true
+    partnerSynced?: true
     createdAt?: true
     updatedAt?: true
   }
@@ -8721,6 +8783,8 @@ export namespace Prisma {
     paymentMethod?: true
     notes?: true
     source?: true
+    partnerBookingId?: true
+    partnerSynced?: true
     createdAt?: true
     updatedAt?: true
     _all?: true
@@ -8830,6 +8894,8 @@ export namespace Prisma {
     paymentMethod: string | null
     notes: string | null
     source: string
+    partnerBookingId: string | null
+    partnerSynced: boolean
     createdAt: Date
     updatedAt: Date
     _count: AppointmentCountAggregateOutputType | null
@@ -8871,6 +8937,8 @@ export namespace Prisma {
     paymentMethod?: boolean
     notes?: boolean
     source?: boolean
+    partnerBookingId?: boolean
+    partnerSynced?: boolean
     createdAt?: boolean
     updatedAt?: boolean
     salon?: boolean | SalonDefaultArgs<ExtArgs>
@@ -8897,6 +8965,8 @@ export namespace Prisma {
     paymentMethod?: boolean
     notes?: boolean
     source?: boolean
+    partnerBookingId?: boolean
+    partnerSynced?: boolean
     createdAt?: boolean
     updatedAt?: boolean
     salon?: boolean | SalonDefaultArgs<ExtArgs>
@@ -8921,6 +8991,8 @@ export namespace Prisma {
     paymentMethod?: boolean
     notes?: boolean
     source?: boolean
+    partnerBookingId?: boolean
+    partnerSynced?: boolean
     createdAt?: boolean
     updatedAt?: boolean
     salon?: boolean | SalonDefaultArgs<ExtArgs>
@@ -8945,11 +9017,13 @@ export namespace Prisma {
     paymentMethod?: boolean
     notes?: boolean
     source?: boolean
+    partnerBookingId?: boolean
+    partnerSynced?: boolean
     createdAt?: boolean
     updatedAt?: boolean
   }
 
-  export type AppointmentOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "appointmentNo" | "salonId" | "customerId" | "customerName" | "customerPhone" | "customerGender" | "date" | "timeSlot" | "status" | "totalPrice" | "discount" | "finalPrice" | "paymentStatus" | "paymentMethod" | "notes" | "source" | "createdAt" | "updatedAt", ExtArgs["result"]["appointment"]>
+  export type AppointmentOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "appointmentNo" | "salonId" | "customerId" | "customerName" | "customerPhone" | "customerGender" | "date" | "timeSlot" | "status" | "totalPrice" | "discount" | "finalPrice" | "paymentStatus" | "paymentMethod" | "notes" | "source" | "partnerBookingId" | "partnerSynced" | "createdAt" | "updatedAt", ExtArgs["result"]["appointment"]>
   export type AppointmentInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     salon?: boolean | SalonDefaultArgs<ExtArgs>
     customer?: boolean | Appointment$customerArgs<ExtArgs>
@@ -8990,6 +9064,8 @@ export namespace Prisma {
       paymentMethod: string | null
       notes: string | null
       source: string
+      partnerBookingId: string | null
+      partnerSynced: boolean
       createdAt: Date
       updatedAt: Date
     }, ExtArgs["result"]["appointment"]>
@@ -9435,6 +9511,8 @@ export namespace Prisma {
     readonly paymentMethod: FieldRef<"Appointment", 'String'>
     readonly notes: FieldRef<"Appointment", 'String'>
     readonly source: FieldRef<"Appointment", 'String'>
+    readonly partnerBookingId: FieldRef<"Appointment", 'String'>
+    readonly partnerSynced: FieldRef<"Appointment", 'Boolean'>
     readonly createdAt: FieldRef<"Appointment", 'DateTime'>
     readonly updatedAt: FieldRef<"Appointment", 'DateTime'>
   }
@@ -16581,6 +16659,10 @@ export namespace Prisma {
     instagramUrl: 'instagramUrl',
     facebookUrl: 'facebookUrl',
     websiteUrl: 'websiteUrl',
+    partnerAppUrl: 'partnerAppUrl',
+    partnerBranchId: 'partnerBranchId',
+    partnerBranchCode: 'partnerBranchCode',
+    lastSyncedAt: 'lastSyncedAt',
     address: 'address',
     city: 'city',
     openTime: 'openTime',
@@ -16674,6 +16756,8 @@ export namespace Prisma {
     paymentMethod: 'paymentMethod',
     notes: 'notes',
     source: 'source',
+    partnerBookingId: 'partnerBookingId',
+    partnerSynced: 'partnerSynced',
     createdAt: 'createdAt',
     updatedAt: 'updatedAt'
   };
@@ -16968,6 +17052,10 @@ export namespace Prisma {
     instagramUrl?: StringNullableFilter<"Salon"> | string | null
     facebookUrl?: StringNullableFilter<"Salon"> | string | null
     websiteUrl?: StringNullableFilter<"Salon"> | string | null
+    partnerAppUrl?: StringNullableFilter<"Salon"> | string | null
+    partnerBranchId?: StringNullableFilter<"Salon"> | string | null
+    partnerBranchCode?: StringNullableFilter<"Salon"> | string | null
+    lastSyncedAt?: DateTimeNullableFilter<"Salon"> | Date | string | null
     address?: StringNullableFilter<"Salon"> | string | null
     city?: StringNullableFilter<"Salon"> | string | null
     openTime?: StringNullableFilter<"Salon"> | string | null
@@ -17004,6 +17092,10 @@ export namespace Prisma {
     instagramUrl?: SortOrderInput | SortOrder
     facebookUrl?: SortOrderInput | SortOrder
     websiteUrl?: SortOrderInput | SortOrder
+    partnerAppUrl?: SortOrderInput | SortOrder
+    partnerBranchId?: SortOrderInput | SortOrder
+    partnerBranchCode?: SortOrderInput | SortOrder
+    lastSyncedAt?: SortOrderInput | SortOrder
     address?: SortOrderInput | SortOrder
     city?: SortOrderInput | SortOrder
     openTime?: SortOrderInput | SortOrder
@@ -17043,6 +17135,10 @@ export namespace Prisma {
     instagramUrl?: StringNullableFilter<"Salon"> | string | null
     facebookUrl?: StringNullableFilter<"Salon"> | string | null
     websiteUrl?: StringNullableFilter<"Salon"> | string | null
+    partnerAppUrl?: StringNullableFilter<"Salon"> | string | null
+    partnerBranchId?: StringNullableFilter<"Salon"> | string | null
+    partnerBranchCode?: StringNullableFilter<"Salon"> | string | null
+    lastSyncedAt?: DateTimeNullableFilter<"Salon"> | Date | string | null
     address?: StringNullableFilter<"Salon"> | string | null
     city?: StringNullableFilter<"Salon"> | string | null
     openTime?: StringNullableFilter<"Salon"> | string | null
@@ -17079,6 +17175,10 @@ export namespace Prisma {
     instagramUrl?: SortOrderInput | SortOrder
     facebookUrl?: SortOrderInput | SortOrder
     websiteUrl?: SortOrderInput | SortOrder
+    partnerAppUrl?: SortOrderInput | SortOrder
+    partnerBranchId?: SortOrderInput | SortOrder
+    partnerBranchCode?: SortOrderInput | SortOrder
+    lastSyncedAt?: SortOrderInput | SortOrder
     address?: SortOrderInput | SortOrder
     city?: SortOrderInput | SortOrder
     openTime?: SortOrderInput | SortOrder
@@ -17116,6 +17216,10 @@ export namespace Prisma {
     instagramUrl?: StringNullableWithAggregatesFilter<"Salon"> | string | null
     facebookUrl?: StringNullableWithAggregatesFilter<"Salon"> | string | null
     websiteUrl?: StringNullableWithAggregatesFilter<"Salon"> | string | null
+    partnerAppUrl?: StringNullableWithAggregatesFilter<"Salon"> | string | null
+    partnerBranchId?: StringNullableWithAggregatesFilter<"Salon"> | string | null
+    partnerBranchCode?: StringNullableWithAggregatesFilter<"Salon"> | string | null
+    lastSyncedAt?: DateTimeNullableWithAggregatesFilter<"Salon"> | Date | string | null
     address?: StringNullableWithAggregatesFilter<"Salon"> | string | null
     city?: StringNullableWithAggregatesFilter<"Salon"> | string | null
     openTime?: StringNullableWithAggregatesFilter<"Salon"> | string | null
@@ -17453,6 +17557,8 @@ export namespace Prisma {
     paymentMethod?: StringNullableFilter<"Appointment"> | string | null
     notes?: StringNullableFilter<"Appointment"> | string | null
     source?: StringFilter<"Appointment"> | string
+    partnerBookingId?: StringNullableFilter<"Appointment"> | string | null
+    partnerSynced?: BoolFilter<"Appointment"> | boolean
     createdAt?: DateTimeFilter<"Appointment"> | Date | string
     updatedAt?: DateTimeFilter<"Appointment"> | Date | string
     salon?: XOR<SalonScalarRelationFilter, SalonWhereInput>
@@ -17478,6 +17584,8 @@ export namespace Prisma {
     paymentMethod?: SortOrderInput | SortOrder
     notes?: SortOrderInput | SortOrder
     source?: SortOrder
+    partnerBookingId?: SortOrderInput | SortOrder
+    partnerSynced?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
     salon?: SalonOrderByWithRelationInput
@@ -17506,6 +17614,8 @@ export namespace Prisma {
     paymentMethod?: StringNullableFilter<"Appointment"> | string | null
     notes?: StringNullableFilter<"Appointment"> | string | null
     source?: StringFilter<"Appointment"> | string
+    partnerBookingId?: StringNullableFilter<"Appointment"> | string | null
+    partnerSynced?: BoolFilter<"Appointment"> | boolean
     createdAt?: DateTimeFilter<"Appointment"> | Date | string
     updatedAt?: DateTimeFilter<"Appointment"> | Date | string
     salon?: XOR<SalonScalarRelationFilter, SalonWhereInput>
@@ -17531,6 +17641,8 @@ export namespace Prisma {
     paymentMethod?: SortOrderInput | SortOrder
     notes?: SortOrderInput | SortOrder
     source?: SortOrder
+    partnerBookingId?: SortOrderInput | SortOrder
+    partnerSynced?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
     _count?: AppointmentCountOrderByAggregateInput
@@ -17561,6 +17673,8 @@ export namespace Prisma {
     paymentMethod?: StringNullableWithAggregatesFilter<"Appointment"> | string | null
     notes?: StringNullableWithAggregatesFilter<"Appointment"> | string | null
     source?: StringWithAggregatesFilter<"Appointment"> | string
+    partnerBookingId?: StringNullableWithAggregatesFilter<"Appointment"> | string | null
+    partnerSynced?: BoolWithAggregatesFilter<"Appointment"> | boolean
     createdAt?: DateTimeWithAggregatesFilter<"Appointment"> | Date | string
     updatedAt?: DateTimeWithAggregatesFilter<"Appointment"> | Date | string
   }
@@ -18094,6 +18208,10 @@ export namespace Prisma {
     instagramUrl?: string | null
     facebookUrl?: string | null
     websiteUrl?: string | null
+    partnerAppUrl?: string | null
+    partnerBranchId?: string | null
+    partnerBranchCode?: string | null
+    lastSyncedAt?: Date | string | null
     address?: string | null
     city?: string | null
     openTime?: string | null
@@ -18130,6 +18248,10 @@ export namespace Prisma {
     instagramUrl?: string | null
     facebookUrl?: string | null
     websiteUrl?: string | null
+    partnerAppUrl?: string | null
+    partnerBranchId?: string | null
+    partnerBranchCode?: string | null
+    lastSyncedAt?: Date | string | null
     address?: string | null
     city?: string | null
     openTime?: string | null
@@ -18166,6 +18288,10 @@ export namespace Prisma {
     instagramUrl?: NullableStringFieldUpdateOperationsInput | string | null
     facebookUrl?: NullableStringFieldUpdateOperationsInput | string | null
     websiteUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    partnerAppUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    partnerBranchId?: NullableStringFieldUpdateOperationsInput | string | null
+    partnerBranchCode?: NullableStringFieldUpdateOperationsInput | string | null
+    lastSyncedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     address?: NullableStringFieldUpdateOperationsInput | string | null
     city?: NullableStringFieldUpdateOperationsInput | string | null
     openTime?: NullableStringFieldUpdateOperationsInput | string | null
@@ -18202,6 +18328,10 @@ export namespace Prisma {
     instagramUrl?: NullableStringFieldUpdateOperationsInput | string | null
     facebookUrl?: NullableStringFieldUpdateOperationsInput | string | null
     websiteUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    partnerAppUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    partnerBranchId?: NullableStringFieldUpdateOperationsInput | string | null
+    partnerBranchCode?: NullableStringFieldUpdateOperationsInput | string | null
+    lastSyncedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     address?: NullableStringFieldUpdateOperationsInput | string | null
     city?: NullableStringFieldUpdateOperationsInput | string | null
     openTime?: NullableStringFieldUpdateOperationsInput | string | null
@@ -18238,6 +18368,10 @@ export namespace Prisma {
     instagramUrl?: string | null
     facebookUrl?: string | null
     websiteUrl?: string | null
+    partnerAppUrl?: string | null
+    partnerBranchId?: string | null
+    partnerBranchCode?: string | null
+    lastSyncedAt?: Date | string | null
     address?: string | null
     city?: string | null
     openTime?: string | null
@@ -18267,6 +18401,10 @@ export namespace Prisma {
     instagramUrl?: NullableStringFieldUpdateOperationsInput | string | null
     facebookUrl?: NullableStringFieldUpdateOperationsInput | string | null
     websiteUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    partnerAppUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    partnerBranchId?: NullableStringFieldUpdateOperationsInput | string | null
+    partnerBranchCode?: NullableStringFieldUpdateOperationsInput | string | null
+    lastSyncedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     address?: NullableStringFieldUpdateOperationsInput | string | null
     city?: NullableStringFieldUpdateOperationsInput | string | null
     openTime?: NullableStringFieldUpdateOperationsInput | string | null
@@ -18296,6 +18434,10 @@ export namespace Prisma {
     instagramUrl?: NullableStringFieldUpdateOperationsInput | string | null
     facebookUrl?: NullableStringFieldUpdateOperationsInput | string | null
     websiteUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    partnerAppUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    partnerBranchId?: NullableStringFieldUpdateOperationsInput | string | null
+    partnerBranchCode?: NullableStringFieldUpdateOperationsInput | string | null
+    lastSyncedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     address?: NullableStringFieldUpdateOperationsInput | string | null
     city?: NullableStringFieldUpdateOperationsInput | string | null
     openTime?: NullableStringFieldUpdateOperationsInput | string | null
@@ -18679,6 +18821,8 @@ export namespace Prisma {
     paymentMethod?: string | null
     notes?: string | null
     source?: string
+    partnerBookingId?: string | null
+    partnerSynced?: boolean
     createdAt?: Date | string
     updatedAt?: Date | string
     salon: SalonCreateNestedOneWithoutAppointmentsInput
@@ -18704,6 +18848,8 @@ export namespace Prisma {
     paymentMethod?: string | null
     notes?: string | null
     source?: string
+    partnerBookingId?: string | null
+    partnerSynced?: boolean
     createdAt?: Date | string
     updatedAt?: Date | string
     items?: AppointmentItemUncheckedCreateNestedManyWithoutAppointmentInput
@@ -18725,6 +18871,8 @@ export namespace Prisma {
     paymentMethod?: NullableStringFieldUpdateOperationsInput | string | null
     notes?: NullableStringFieldUpdateOperationsInput | string | null
     source?: StringFieldUpdateOperationsInput | string
+    partnerBookingId?: NullableStringFieldUpdateOperationsInput | string | null
+    partnerSynced?: BoolFieldUpdateOperationsInput | boolean
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     salon?: SalonUpdateOneRequiredWithoutAppointmentsNestedInput
@@ -18750,6 +18898,8 @@ export namespace Prisma {
     paymentMethod?: NullableStringFieldUpdateOperationsInput | string | null
     notes?: NullableStringFieldUpdateOperationsInput | string | null
     source?: StringFieldUpdateOperationsInput | string
+    partnerBookingId?: NullableStringFieldUpdateOperationsInput | string | null
+    partnerSynced?: BoolFieldUpdateOperationsInput | boolean
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     items?: AppointmentItemUncheckedUpdateManyWithoutAppointmentNestedInput
@@ -18773,6 +18923,8 @@ export namespace Prisma {
     paymentMethod?: string | null
     notes?: string | null
     source?: string
+    partnerBookingId?: string | null
+    partnerSynced?: boolean
     createdAt?: Date | string
     updatedAt?: Date | string
   }
@@ -18793,6 +18945,8 @@ export namespace Prisma {
     paymentMethod?: NullableStringFieldUpdateOperationsInput | string | null
     notes?: NullableStringFieldUpdateOperationsInput | string | null
     source?: StringFieldUpdateOperationsInput | string
+    partnerBookingId?: NullableStringFieldUpdateOperationsInput | string | null
+    partnerSynced?: BoolFieldUpdateOperationsInput | boolean
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
@@ -18815,6 +18969,8 @@ export namespace Prisma {
     paymentMethod?: NullableStringFieldUpdateOperationsInput | string | null
     notes?: NullableStringFieldUpdateOperationsInput | string | null
     source?: StringFieldUpdateOperationsInput | string
+    partnerBookingId?: NullableStringFieldUpdateOperationsInput | string | null
+    partnerSynced?: BoolFieldUpdateOperationsInput | boolean
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
@@ -19402,6 +19558,17 @@ export namespace Prisma {
     _max?: NestedDateTimeFilter<$PrismaModel>
   }
 
+  export type DateTimeNullableFilter<$PrismaModel = never> = {
+    equals?: Date | string | DateTimeFieldRefInput<$PrismaModel> | null
+    in?: Date[] | string[] | ListDateTimeFieldRefInput<$PrismaModel> | null
+    notIn?: Date[] | string[] | ListDateTimeFieldRefInput<$PrismaModel> | null
+    lt?: Date | string | DateTimeFieldRefInput<$PrismaModel>
+    lte?: Date | string | DateTimeFieldRefInput<$PrismaModel>
+    gt?: Date | string | DateTimeFieldRefInput<$PrismaModel>
+    gte?: Date | string | DateTimeFieldRefInput<$PrismaModel>
+    not?: NestedDateTimeNullableFilter<$PrismaModel> | Date | string | null
+  }
+
   export type FloatFilter<$PrismaModel = never> = {
     equals?: number | FloatFieldRefInput<$PrismaModel>
     in?: number[] | ListFloatFieldRefInput<$PrismaModel>
@@ -19509,6 +19676,10 @@ export namespace Prisma {
     instagramUrl?: SortOrder
     facebookUrl?: SortOrder
     websiteUrl?: SortOrder
+    partnerAppUrl?: SortOrder
+    partnerBranchId?: SortOrder
+    partnerBranchCode?: SortOrder
+    lastSyncedAt?: SortOrder
     address?: SortOrder
     city?: SortOrder
     openTime?: SortOrder
@@ -19544,6 +19715,10 @@ export namespace Prisma {
     instagramUrl?: SortOrder
     facebookUrl?: SortOrder
     websiteUrl?: SortOrder
+    partnerAppUrl?: SortOrder
+    partnerBranchId?: SortOrder
+    partnerBranchCode?: SortOrder
+    lastSyncedAt?: SortOrder
     address?: SortOrder
     city?: SortOrder
     openTime?: SortOrder
@@ -19573,6 +19748,10 @@ export namespace Prisma {
     instagramUrl?: SortOrder
     facebookUrl?: SortOrder
     websiteUrl?: SortOrder
+    partnerAppUrl?: SortOrder
+    partnerBranchId?: SortOrder
+    partnerBranchCode?: SortOrder
+    lastSyncedAt?: SortOrder
     address?: SortOrder
     city?: SortOrder
     openTime?: SortOrder
@@ -19591,6 +19770,20 @@ export namespace Prisma {
     rating?: SortOrder
     reviewCount?: SortOrder
     sortOrder?: SortOrder
+  }
+
+  export type DateTimeNullableWithAggregatesFilter<$PrismaModel = never> = {
+    equals?: Date | string | DateTimeFieldRefInput<$PrismaModel> | null
+    in?: Date[] | string[] | ListDateTimeFieldRefInput<$PrismaModel> | null
+    notIn?: Date[] | string[] | ListDateTimeFieldRefInput<$PrismaModel> | null
+    lt?: Date | string | DateTimeFieldRefInput<$PrismaModel>
+    lte?: Date | string | DateTimeFieldRefInput<$PrismaModel>
+    gt?: Date | string | DateTimeFieldRefInput<$PrismaModel>
+    gte?: Date | string | DateTimeFieldRefInput<$PrismaModel>
+    not?: NestedDateTimeNullableWithAggregatesFilter<$PrismaModel> | Date | string | null
+    _count?: NestedIntNullableFilter<$PrismaModel>
+    _min?: NestedDateTimeNullableFilter<$PrismaModel>
+    _max?: NestedDateTimeNullableFilter<$PrismaModel>
   }
 
   export type FloatWithAggregatesFilter<$PrismaModel = never> = {
@@ -19871,6 +20064,8 @@ export namespace Prisma {
     paymentMethod?: SortOrder
     notes?: SortOrder
     source?: SortOrder
+    partnerBookingId?: SortOrder
+    partnerSynced?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
   }
@@ -19899,6 +20094,8 @@ export namespace Prisma {
     paymentMethod?: SortOrder
     notes?: SortOrder
     source?: SortOrder
+    partnerBookingId?: SortOrder
+    partnerSynced?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
   }
@@ -19921,6 +20118,8 @@ export namespace Prisma {
     paymentMethod?: SortOrder
     notes?: SortOrder
     source?: SortOrder
+    partnerBookingId?: SortOrder
+    partnerSynced?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
   }
@@ -20291,6 +20490,10 @@ export namespace Prisma {
     connectOrCreate?: TreasuryTransactionCreateOrConnectWithoutSalonInput | TreasuryTransactionCreateOrConnectWithoutSalonInput[]
     createMany?: TreasuryTransactionCreateManySalonInputEnvelope
     connect?: TreasuryTransactionWhereUniqueInput | TreasuryTransactionWhereUniqueInput[]
+  }
+
+  export type NullableDateTimeFieldUpdateOperationsInput = {
+    set?: Date | string | null
   }
 
   export type FloatFieldUpdateOperationsInput = {
@@ -20951,6 +21154,17 @@ export namespace Prisma {
     _max?: NestedDateTimeFilter<$PrismaModel>
   }
 
+  export type NestedDateTimeNullableFilter<$PrismaModel = never> = {
+    equals?: Date | string | DateTimeFieldRefInput<$PrismaModel> | null
+    in?: Date[] | string[] | ListDateTimeFieldRefInput<$PrismaModel> | null
+    notIn?: Date[] | string[] | ListDateTimeFieldRefInput<$PrismaModel> | null
+    lt?: Date | string | DateTimeFieldRefInput<$PrismaModel>
+    lte?: Date | string | DateTimeFieldRefInput<$PrismaModel>
+    gt?: Date | string | DateTimeFieldRefInput<$PrismaModel>
+    gte?: Date | string | DateTimeFieldRefInput<$PrismaModel>
+    not?: NestedDateTimeNullableFilter<$PrismaModel> | Date | string | null
+  }
+
   export type NestedFloatFilter<$PrismaModel = never> = {
     equals?: number | FloatFieldRefInput<$PrismaModel>
     in?: number[] | ListFloatFieldRefInput<$PrismaModel>
@@ -20960,6 +21174,20 @@ export namespace Prisma {
     gt?: number | FloatFieldRefInput<$PrismaModel>
     gte?: number | FloatFieldRefInput<$PrismaModel>
     not?: NestedFloatFilter<$PrismaModel> | number
+  }
+
+  export type NestedDateTimeNullableWithAggregatesFilter<$PrismaModel = never> = {
+    equals?: Date | string | DateTimeFieldRefInput<$PrismaModel> | null
+    in?: Date[] | string[] | ListDateTimeFieldRefInput<$PrismaModel> | null
+    notIn?: Date[] | string[] | ListDateTimeFieldRefInput<$PrismaModel> | null
+    lt?: Date | string | DateTimeFieldRefInput<$PrismaModel>
+    lte?: Date | string | DateTimeFieldRefInput<$PrismaModel>
+    gt?: Date | string | DateTimeFieldRefInput<$PrismaModel>
+    gte?: Date | string | DateTimeFieldRefInput<$PrismaModel>
+    not?: NestedDateTimeNullableWithAggregatesFilter<$PrismaModel> | Date | string | null
+    _count?: NestedIntNullableFilter<$PrismaModel>
+    _min?: NestedDateTimeNullableFilter<$PrismaModel>
+    _max?: NestedDateTimeNullableFilter<$PrismaModel>
   }
 
   export type NestedFloatWithAggregatesFilter<$PrismaModel = never> = {
@@ -21036,6 +21264,10 @@ export namespace Prisma {
     instagramUrl?: string | null
     facebookUrl?: string | null
     websiteUrl?: string | null
+    partnerAppUrl?: string | null
+    partnerBranchId?: string | null
+    partnerBranchCode?: string | null
+    lastSyncedAt?: Date | string | null
     address?: string | null
     city?: string | null
     openTime?: string | null
@@ -21071,6 +21303,10 @@ export namespace Prisma {
     instagramUrl?: string | null
     facebookUrl?: string | null
     websiteUrl?: string | null
+    partnerAppUrl?: string | null
+    partnerBranchId?: string | null
+    partnerBranchCode?: string | null
+    lastSyncedAt?: Date | string | null
     address?: string | null
     city?: string | null
     openTime?: string | null
@@ -21122,6 +21358,10 @@ export namespace Prisma {
     instagramUrl?: NullableStringFieldUpdateOperationsInput | string | null
     facebookUrl?: NullableStringFieldUpdateOperationsInput | string | null
     websiteUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    partnerAppUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    partnerBranchId?: NullableStringFieldUpdateOperationsInput | string | null
+    partnerBranchCode?: NullableStringFieldUpdateOperationsInput | string | null
+    lastSyncedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     address?: NullableStringFieldUpdateOperationsInput | string | null
     city?: NullableStringFieldUpdateOperationsInput | string | null
     openTime?: NullableStringFieldUpdateOperationsInput | string | null
@@ -21157,6 +21397,10 @@ export namespace Prisma {
     instagramUrl?: NullableStringFieldUpdateOperationsInput | string | null
     facebookUrl?: NullableStringFieldUpdateOperationsInput | string | null
     websiteUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    partnerAppUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    partnerBranchId?: NullableStringFieldUpdateOperationsInput | string | null
+    partnerBranchCode?: NullableStringFieldUpdateOperationsInput | string | null
+    lastSyncedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     address?: NullableStringFieldUpdateOperationsInput | string | null
     city?: NullableStringFieldUpdateOperationsInput | string | null
     openTime?: NullableStringFieldUpdateOperationsInput | string | null
@@ -21325,6 +21569,8 @@ export namespace Prisma {
     paymentMethod?: string | null
     notes?: string | null
     source?: string
+    partnerBookingId?: string | null
+    partnerSynced?: boolean
     createdAt?: Date | string
     updatedAt?: Date | string
     customer?: CustomerCreateNestedOneWithoutAppointmentsInput
@@ -21348,6 +21594,8 @@ export namespace Prisma {
     paymentMethod?: string | null
     notes?: string | null
     source?: string
+    partnerBookingId?: string | null
+    partnerSynced?: boolean
     createdAt?: Date | string
     updatedAt?: Date | string
     items?: AppointmentItemUncheckedCreateNestedManyWithoutAppointmentInput
@@ -21601,6 +21849,8 @@ export namespace Prisma {
     paymentMethod?: StringNullableFilter<"Appointment"> | string | null
     notes?: StringNullableFilter<"Appointment"> | string | null
     source?: StringFilter<"Appointment"> | string
+    partnerBookingId?: StringNullableFilter<"Appointment"> | string | null
+    partnerSynced?: BoolFilter<"Appointment"> | boolean
     createdAt?: DateTimeFilter<"Appointment"> | Date | string
     updatedAt?: DateTimeFilter<"Appointment"> | Date | string
   }
@@ -21711,6 +21961,10 @@ export namespace Prisma {
     instagramUrl?: string | null
     facebookUrl?: string | null
     websiteUrl?: string | null
+    partnerAppUrl?: string | null
+    partnerBranchId?: string | null
+    partnerBranchCode?: string | null
+    lastSyncedAt?: Date | string | null
     address?: string | null
     city?: string | null
     openTime?: string | null
@@ -21746,6 +22000,10 @@ export namespace Prisma {
     instagramUrl?: string | null
     facebookUrl?: string | null
     websiteUrl?: string | null
+    partnerAppUrl?: string | null
+    partnerBranchId?: string | null
+    partnerBranchCode?: string | null
+    lastSyncedAt?: Date | string | null
     address?: string | null
     city?: string | null
     openTime?: string | null
@@ -21827,6 +22085,10 @@ export namespace Prisma {
     instagramUrl?: NullableStringFieldUpdateOperationsInput | string | null
     facebookUrl?: NullableStringFieldUpdateOperationsInput | string | null
     websiteUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    partnerAppUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    partnerBranchId?: NullableStringFieldUpdateOperationsInput | string | null
+    partnerBranchCode?: NullableStringFieldUpdateOperationsInput | string | null
+    lastSyncedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     address?: NullableStringFieldUpdateOperationsInput | string | null
     city?: NullableStringFieldUpdateOperationsInput | string | null
     openTime?: NullableStringFieldUpdateOperationsInput | string | null
@@ -21862,6 +22124,10 @@ export namespace Prisma {
     instagramUrl?: NullableStringFieldUpdateOperationsInput | string | null
     facebookUrl?: NullableStringFieldUpdateOperationsInput | string | null
     websiteUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    partnerAppUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    partnerBranchId?: NullableStringFieldUpdateOperationsInput | string | null
+    partnerBranchCode?: NullableStringFieldUpdateOperationsInput | string | null
+    lastSyncedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     address?: NullableStringFieldUpdateOperationsInput | string | null
     city?: NullableStringFieldUpdateOperationsInput | string | null
     openTime?: NullableStringFieldUpdateOperationsInput | string | null
@@ -21927,6 +22193,10 @@ export namespace Prisma {
     instagramUrl?: string | null
     facebookUrl?: string | null
     websiteUrl?: string | null
+    partnerAppUrl?: string | null
+    partnerBranchId?: string | null
+    partnerBranchCode?: string | null
+    lastSyncedAt?: Date | string | null
     address?: string | null
     city?: string | null
     openTime?: string | null
@@ -21962,6 +22232,10 @@ export namespace Prisma {
     instagramUrl?: string | null
     facebookUrl?: string | null
     websiteUrl?: string | null
+    partnerAppUrl?: string | null
+    partnerBranchId?: string | null
+    partnerBranchCode?: string | null
+    lastSyncedAt?: Date | string | null
     address?: string | null
     city?: string | null
     openTime?: string | null
@@ -22043,6 +22317,10 @@ export namespace Prisma {
     instagramUrl?: NullableStringFieldUpdateOperationsInput | string | null
     facebookUrl?: NullableStringFieldUpdateOperationsInput | string | null
     websiteUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    partnerAppUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    partnerBranchId?: NullableStringFieldUpdateOperationsInput | string | null
+    partnerBranchCode?: NullableStringFieldUpdateOperationsInput | string | null
+    lastSyncedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     address?: NullableStringFieldUpdateOperationsInput | string | null
     city?: NullableStringFieldUpdateOperationsInput | string | null
     openTime?: NullableStringFieldUpdateOperationsInput | string | null
@@ -22078,6 +22356,10 @@ export namespace Prisma {
     instagramUrl?: NullableStringFieldUpdateOperationsInput | string | null
     facebookUrl?: NullableStringFieldUpdateOperationsInput | string | null
     websiteUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    partnerAppUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    partnerBranchId?: NullableStringFieldUpdateOperationsInput | string | null
+    partnerBranchCode?: NullableStringFieldUpdateOperationsInput | string | null
+    lastSyncedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     address?: NullableStringFieldUpdateOperationsInput | string | null
     city?: NullableStringFieldUpdateOperationsInput | string | null
     openTime?: NullableStringFieldUpdateOperationsInput | string | null
@@ -22130,6 +22412,8 @@ export namespace Prisma {
     paymentMethod?: string | null
     notes?: string | null
     source?: string
+    partnerBookingId?: string | null
+    partnerSynced?: boolean
     createdAt?: Date | string
     updatedAt?: Date | string
     salon: SalonCreateNestedOneWithoutAppointmentsInput
@@ -22153,6 +22437,8 @@ export namespace Prisma {
     paymentMethod?: string | null
     notes?: string | null
     source?: string
+    partnerBookingId?: string | null
+    partnerSynced?: boolean
     createdAt?: Date | string
     updatedAt?: Date | string
     items?: AppointmentItemUncheckedCreateNestedManyWithoutAppointmentInput
@@ -22199,6 +22485,10 @@ export namespace Prisma {
     instagramUrl?: string | null
     facebookUrl?: string | null
     websiteUrl?: string | null
+    partnerAppUrl?: string | null
+    partnerBranchId?: string | null
+    partnerBranchCode?: string | null
+    lastSyncedAt?: Date | string | null
     address?: string | null
     city?: string | null
     openTime?: string | null
@@ -22234,6 +22524,10 @@ export namespace Prisma {
     instagramUrl?: string | null
     facebookUrl?: string | null
     websiteUrl?: string | null
+    partnerAppUrl?: string | null
+    partnerBranchId?: string | null
+    partnerBranchCode?: string | null
+    lastSyncedAt?: Date | string | null
     address?: string | null
     city?: string | null
     openTime?: string | null
@@ -22346,6 +22640,10 @@ export namespace Prisma {
     instagramUrl?: NullableStringFieldUpdateOperationsInput | string | null
     facebookUrl?: NullableStringFieldUpdateOperationsInput | string | null
     websiteUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    partnerAppUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    partnerBranchId?: NullableStringFieldUpdateOperationsInput | string | null
+    partnerBranchCode?: NullableStringFieldUpdateOperationsInput | string | null
+    lastSyncedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     address?: NullableStringFieldUpdateOperationsInput | string | null
     city?: NullableStringFieldUpdateOperationsInput | string | null
     openTime?: NullableStringFieldUpdateOperationsInput | string | null
@@ -22381,6 +22679,10 @@ export namespace Prisma {
     instagramUrl?: NullableStringFieldUpdateOperationsInput | string | null
     facebookUrl?: NullableStringFieldUpdateOperationsInput | string | null
     websiteUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    partnerAppUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    partnerBranchId?: NullableStringFieldUpdateOperationsInput | string | null
+    partnerBranchCode?: NullableStringFieldUpdateOperationsInput | string | null
+    lastSyncedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     address?: NullableStringFieldUpdateOperationsInput | string | null
     city?: NullableStringFieldUpdateOperationsInput | string | null
     openTime?: NullableStringFieldUpdateOperationsInput | string | null
@@ -22470,6 +22772,8 @@ export namespace Prisma {
     paymentMethod?: string | null
     notes?: string | null
     source?: string
+    partnerBookingId?: string | null
+    partnerSynced?: boolean
     createdAt?: Date | string
     updatedAt?: Date | string
     salon: SalonCreateNestedOneWithoutAppointmentsInput
@@ -22494,6 +22798,8 @@ export namespace Prisma {
     paymentMethod?: string | null
     notes?: string | null
     source?: string
+    partnerBookingId?: string | null
+    partnerSynced?: boolean
     createdAt?: Date | string
     updatedAt?: Date | string
   }
@@ -22612,6 +22918,8 @@ export namespace Prisma {
     paymentMethod?: NullableStringFieldUpdateOperationsInput | string | null
     notes?: NullableStringFieldUpdateOperationsInput | string | null
     source?: StringFieldUpdateOperationsInput | string
+    partnerBookingId?: NullableStringFieldUpdateOperationsInput | string | null
+    partnerSynced?: BoolFieldUpdateOperationsInput | boolean
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     salon?: SalonUpdateOneRequiredWithoutAppointmentsNestedInput
@@ -22636,6 +22944,8 @@ export namespace Prisma {
     paymentMethod?: NullableStringFieldUpdateOperationsInput | string | null
     notes?: NullableStringFieldUpdateOperationsInput | string | null
     source?: StringFieldUpdateOperationsInput | string
+    partnerBookingId?: NullableStringFieldUpdateOperationsInput | string | null
+    partnerSynced?: BoolFieldUpdateOperationsInput | boolean
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
@@ -22749,6 +23059,10 @@ export namespace Prisma {
     instagramUrl?: string | null
     facebookUrl?: string | null
     websiteUrl?: string | null
+    partnerAppUrl?: string | null
+    partnerBranchId?: string | null
+    partnerBranchCode?: string | null
+    lastSyncedAt?: Date | string | null
     address?: string | null
     city?: string | null
     openTime?: string | null
@@ -22784,6 +23098,10 @@ export namespace Prisma {
     instagramUrl?: string | null
     facebookUrl?: string | null
     websiteUrl?: string | null
+    partnerAppUrl?: string | null
+    partnerBranchId?: string | null
+    partnerBranchCode?: string | null
+    lastSyncedAt?: Date | string | null
     address?: string | null
     city?: string | null
     openTime?: string | null
@@ -22835,6 +23153,10 @@ export namespace Prisma {
     instagramUrl?: NullableStringFieldUpdateOperationsInput | string | null
     facebookUrl?: NullableStringFieldUpdateOperationsInput | string | null
     websiteUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    partnerAppUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    partnerBranchId?: NullableStringFieldUpdateOperationsInput | string | null
+    partnerBranchCode?: NullableStringFieldUpdateOperationsInput | string | null
+    lastSyncedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     address?: NullableStringFieldUpdateOperationsInput | string | null
     city?: NullableStringFieldUpdateOperationsInput | string | null
     openTime?: NullableStringFieldUpdateOperationsInput | string | null
@@ -22870,6 +23192,10 @@ export namespace Prisma {
     instagramUrl?: NullableStringFieldUpdateOperationsInput | string | null
     facebookUrl?: NullableStringFieldUpdateOperationsInput | string | null
     websiteUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    partnerAppUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    partnerBranchId?: NullableStringFieldUpdateOperationsInput | string | null
+    partnerBranchCode?: NullableStringFieldUpdateOperationsInput | string | null
+    lastSyncedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     address?: NullableStringFieldUpdateOperationsInput | string | null
     city?: NullableStringFieldUpdateOperationsInput | string | null
     openTime?: NullableStringFieldUpdateOperationsInput | string | null
@@ -22905,6 +23231,10 @@ export namespace Prisma {
     instagramUrl?: string | null
     facebookUrl?: string | null
     websiteUrl?: string | null
+    partnerAppUrl?: string | null
+    partnerBranchId?: string | null
+    partnerBranchCode?: string | null
+    lastSyncedAt?: Date | string | null
     address?: string | null
     city?: string | null
     openTime?: string | null
@@ -22940,6 +23270,10 @@ export namespace Prisma {
     instagramUrl?: string | null
     facebookUrl?: string | null
     websiteUrl?: string | null
+    partnerAppUrl?: string | null
+    partnerBranchId?: string | null
+    partnerBranchCode?: string | null
+    lastSyncedAt?: Date | string | null
     address?: string | null
     city?: string | null
     openTime?: string | null
@@ -22991,6 +23325,10 @@ export namespace Prisma {
     instagramUrl?: NullableStringFieldUpdateOperationsInput | string | null
     facebookUrl?: NullableStringFieldUpdateOperationsInput | string | null
     websiteUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    partnerAppUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    partnerBranchId?: NullableStringFieldUpdateOperationsInput | string | null
+    partnerBranchCode?: NullableStringFieldUpdateOperationsInput | string | null
+    lastSyncedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     address?: NullableStringFieldUpdateOperationsInput | string | null
     city?: NullableStringFieldUpdateOperationsInput | string | null
     openTime?: NullableStringFieldUpdateOperationsInput | string | null
@@ -23026,6 +23364,10 @@ export namespace Prisma {
     instagramUrl?: NullableStringFieldUpdateOperationsInput | string | null
     facebookUrl?: NullableStringFieldUpdateOperationsInput | string | null
     websiteUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    partnerAppUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    partnerBranchId?: NullableStringFieldUpdateOperationsInput | string | null
+    partnerBranchCode?: NullableStringFieldUpdateOperationsInput | string | null
+    lastSyncedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     address?: NullableStringFieldUpdateOperationsInput | string | null
     city?: NullableStringFieldUpdateOperationsInput | string | null
     openTime?: NullableStringFieldUpdateOperationsInput | string | null
@@ -23061,6 +23403,10 @@ export namespace Prisma {
     instagramUrl?: string | null
     facebookUrl?: string | null
     websiteUrl?: string | null
+    partnerAppUrl?: string | null
+    partnerBranchId?: string | null
+    partnerBranchCode?: string | null
+    lastSyncedAt?: Date | string | null
     address?: string | null
     city?: string | null
     openTime?: string | null
@@ -23096,6 +23442,10 @@ export namespace Prisma {
     instagramUrl?: string | null
     facebookUrl?: string | null
     websiteUrl?: string | null
+    partnerAppUrl?: string | null
+    partnerBranchId?: string | null
+    partnerBranchCode?: string | null
+    lastSyncedAt?: Date | string | null
     address?: string | null
     city?: string | null
     openTime?: string | null
@@ -23147,6 +23497,10 @@ export namespace Prisma {
     instagramUrl?: NullableStringFieldUpdateOperationsInput | string | null
     facebookUrl?: NullableStringFieldUpdateOperationsInput | string | null
     websiteUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    partnerAppUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    partnerBranchId?: NullableStringFieldUpdateOperationsInput | string | null
+    partnerBranchCode?: NullableStringFieldUpdateOperationsInput | string | null
+    lastSyncedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     address?: NullableStringFieldUpdateOperationsInput | string | null
     city?: NullableStringFieldUpdateOperationsInput | string | null
     openTime?: NullableStringFieldUpdateOperationsInput | string | null
@@ -23182,6 +23536,10 @@ export namespace Prisma {
     instagramUrl?: NullableStringFieldUpdateOperationsInput | string | null
     facebookUrl?: NullableStringFieldUpdateOperationsInput | string | null
     websiteUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    partnerAppUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    partnerBranchId?: NullableStringFieldUpdateOperationsInput | string | null
+    partnerBranchCode?: NullableStringFieldUpdateOperationsInput | string | null
+    lastSyncedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     address?: NullableStringFieldUpdateOperationsInput | string | null
     city?: NullableStringFieldUpdateOperationsInput | string | null
     openTime?: NullableStringFieldUpdateOperationsInput | string | null
@@ -23268,6 +23626,8 @@ export namespace Prisma {
     paymentMethod?: string | null
     notes?: string | null
     source?: string
+    partnerBookingId?: string | null
+    partnerSynced?: boolean
     createdAt?: Date | string
     updatedAt?: Date | string
   }
@@ -23470,6 +23830,8 @@ export namespace Prisma {
     paymentMethod?: NullableStringFieldUpdateOperationsInput | string | null
     notes?: NullableStringFieldUpdateOperationsInput | string | null
     source?: StringFieldUpdateOperationsInput | string
+    partnerBookingId?: NullableStringFieldUpdateOperationsInput | string | null
+    partnerSynced?: BoolFieldUpdateOperationsInput | boolean
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     customer?: CustomerUpdateOneWithoutAppointmentsNestedInput
@@ -23493,6 +23855,8 @@ export namespace Prisma {
     paymentMethod?: NullableStringFieldUpdateOperationsInput | string | null
     notes?: NullableStringFieldUpdateOperationsInput | string | null
     source?: StringFieldUpdateOperationsInput | string
+    partnerBookingId?: NullableStringFieldUpdateOperationsInput | string | null
+    partnerSynced?: BoolFieldUpdateOperationsInput | boolean
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     items?: AppointmentItemUncheckedUpdateManyWithoutAppointmentNestedInput
@@ -23515,6 +23879,8 @@ export namespace Prisma {
     paymentMethod?: NullableStringFieldUpdateOperationsInput | string | null
     notes?: NullableStringFieldUpdateOperationsInput | string | null
     source?: StringFieldUpdateOperationsInput | string
+    partnerBookingId?: NullableStringFieldUpdateOperationsInput | string | null
+    partnerSynced?: BoolFieldUpdateOperationsInput | boolean
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
@@ -23709,6 +24075,8 @@ export namespace Prisma {
     paymentMethod?: string | null
     notes?: string | null
     source?: string
+    partnerBookingId?: string | null
+    partnerSynced?: boolean
     createdAt?: Date | string
     updatedAt?: Date | string
   }
@@ -23729,6 +24097,8 @@ export namespace Prisma {
     paymentMethod?: NullableStringFieldUpdateOperationsInput | string | null
     notes?: NullableStringFieldUpdateOperationsInput | string | null
     source?: StringFieldUpdateOperationsInput | string
+    partnerBookingId?: NullableStringFieldUpdateOperationsInput | string | null
+    partnerSynced?: BoolFieldUpdateOperationsInput | boolean
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     salon?: SalonUpdateOneRequiredWithoutAppointmentsNestedInput
@@ -23752,6 +24122,8 @@ export namespace Prisma {
     paymentMethod?: NullableStringFieldUpdateOperationsInput | string | null
     notes?: NullableStringFieldUpdateOperationsInput | string | null
     source?: StringFieldUpdateOperationsInput | string
+    partnerBookingId?: NullableStringFieldUpdateOperationsInput | string | null
+    partnerSynced?: BoolFieldUpdateOperationsInput | boolean
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     items?: AppointmentItemUncheckedUpdateManyWithoutAppointmentNestedInput
@@ -23774,6 +24146,8 @@ export namespace Prisma {
     paymentMethod?: NullableStringFieldUpdateOperationsInput | string | null
     notes?: NullableStringFieldUpdateOperationsInput | string | null
     source?: StringFieldUpdateOperationsInput | string
+    partnerBookingId?: NullableStringFieldUpdateOperationsInput | string | null
+    partnerSynced?: BoolFieldUpdateOperationsInput | boolean
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }

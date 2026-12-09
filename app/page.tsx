@@ -22,6 +22,7 @@ type Salon = {
   whatsapp: string | null;
   instagramUrl: string | null;
   websiteUrl: string | null;
+  partnerAppUrl?: string | null;
   address: string | null;
   city: string | null;
   openTime: string | null;
@@ -467,7 +468,13 @@ export default function HomePage() {
                           </span>
                         </div>
                       )}
-                      <div className="absolute top-3 left-3 flex gap-1.5">
+                      <div className="absolute top-3 left-3 flex flex-wrap gap-1.5">
+                        {salon.partnerAppUrl && (
+                          <span className="badge bg-emerald-600 text-white font-black inline-flex items-center gap-1 shadow">
+                            <Zap size={10} />
+                            متصل لايف
+                          </span>
+                        )}
                         <span className={`badge text-white font-extrabold ${
                           salon.gender === "WOMENS" ? "bg-rose-500" :
                           salon.gender === "BOTH" ? "bg-indigo-600" : "bg-teal-700"
@@ -542,16 +549,28 @@ export default function HomePage() {
                     </div>
                   </div>
 
-                  <div className="px-4 pb-4 pt-2 border-t border-gray-100 flex items-center justify-between gap-2 text-xs">
+                  <div className="px-4 pb-4 pt-2 border-t border-gray-100 flex items-center justify-between gap-1.5 text-xs">
                     <Link
                       href={targetHref}
                       className="flex-1 text-center py-2 rounded-xl bg-teal-600 hover:bg-teal-700 text-white font-black transition"
                     >
                       الخدمات والحجز ({salon.services?.length || 0})
                     </Link>
+                    {(salon.partnerAppUrl || salon.websiteUrl) && (
+                      <a
+                        href={(salon.partnerAppUrl || salon.websiteUrl)!}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="py-2 px-2.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 font-black inline-flex items-center gap-1 transition"
+                        title="فتح التطبيق الرسمي للصالون"
+                      >
+                        <Globe size={12} />
+                        <span>التطبيق ↗</span>
+                      </a>
+                    )}
                     <Link
                       href={`/salon/${salon.slug}/staff`}
-                      className="py-2 px-3 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 font-black inline-flex items-center gap-1 transition"
+                      className="py-2 px-2.5 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 font-black inline-flex items-center gap-1 transition"
                       title="بوابة دخول طاقم هذا المركز"
                     >
                       <KeyRound size={12} />

@@ -27,39 +27,43 @@ model User {
 
 // ── SALON PROFILE ─────────────────────────────────────────────
 model Salon {
-  id           String                @id @default(uuid())
-  name         String
-  nameAr       String?
-  slug         String                @unique
-  gender       String                @default("BOTH") // MENS, WOMENS, BOTH
-  subCategory  String? // e.g. "صالون شعر وتجميل", "أظافر ورموش"
-  logoUrl      String?
-  coverUrl     String?
-  description  String?
-  phone        String?
-  whatsapp     String?
-  instagramUrl String?
-  facebookUrl  String?
-  websiteUrl   String?
-  address      String?
-  city         String?
-  openTime     String? // e.g. "09:00"
-  closeTime    String? // e.g. "22:00"
-  workDays     String? // "sat,sun,mon,tue,wed,thu" comma-separated
-  isActive     Boolean               @default(true)
-  isFeatured   Boolean               @default(false)
-  rating       Float                 @default(0.0)
-  reviewCount  Int                   @default(0)
-  sortOrder    Int                   @default(0)
-  createdAt    DateTime              @default(now())
-  updatedAt    DateTime              @updatedAt
-  users        User[]
-  services     Service[]
-  staff        StaffMember[]
-  appointments Appointment[]
-  gallery      GalleryImage[]
-  reviews      Review[]
-  transactions TreasuryTransaction[]
+  id                String                @id @default(uuid())
+  name              String
+  nameAr            String?
+  slug              String                @unique
+  gender            String                @default("BOTH") // MENS, WOMENS, BOTH
+  subCategory       String? // e.g. "صالون شعر وتجميل", "أظافر ورموش"
+  logoUrl           String?
+  coverUrl          String?
+  description       String?
+  phone             String?
+  whatsapp          String?
+  instagramUrl      String?
+  facebookUrl       String?
+  websiteUrl        String?
+  partnerAppUrl     String?
+  partnerBranchId   String?
+  partnerBranchCode String?
+  lastSyncedAt      DateTime?
+  address           String?
+  city              String?
+  openTime          String? // e.g. "09:00"
+  closeTime         String? // e.g. "22:00"
+  workDays          String? // "sat,sun,mon,tue,wed,thu" comma-separated
+  isActive          Boolean               @default(true)
+  isFeatured        Boolean               @default(false)
+  rating            Float                 @default(0.0)
+  reviewCount       Int                   @default(0)
+  sortOrder         Int                   @default(0)
+  createdAt         DateTime              @default(now())
+  updatedAt         DateTime              @updatedAt
+  users             User[]
+  services          Service[]
+  staff             StaffMember[]
+  appointments      Appointment[]
+  gallery           GalleryImage[]
+  reviews           Review[]
+  transactions      TreasuryTransaction[]
 }
 
 // ── SERVICES ──────────────────────────────────────────────────
@@ -121,28 +125,30 @@ model Customer {
 
 // ── APPOINTMENTS ──────────────────────────────────────────────
 model Appointment {
-  id             String            @id @default(uuid())
-  appointmentNo  String            @unique
-  salonId        String
-  salon          Salon             @relation(fields: [salonId], references: [id])
-  customerId     String?
-  customer       Customer?         @relation(fields: [customerId], references: [id])
-  customerName   String
-  customerPhone  String
-  customerGender String? // MALE, FEMALE
-  date           String // "2026-11-25"
-  timeSlot       String // "14:00"
-  status         String            @default("PENDING") // PENDING, CONFIRMED, IN_PROGRESS, DONE, CANCELLED, NO_SHOW
-  totalPrice     Float             @default(0.0)
-  discount       Float             @default(0.0)
-  finalPrice     Float             @default(0.0)
-  paymentStatus  String            @default("UNPAID") // UNPAID, PAID, PARTIAL
-  paymentMethod  String? // CASH, INSTAPAY, CARD
-  notes          String?
-  source         String            @default("WEBSITE") // WEBSITE, WHATSAPP, WALK_IN, PHONE
-  createdAt      DateTime          @default(now())
-  updatedAt      DateTime          @updatedAt
-  items          AppointmentItem[]
+  id               String            @id @default(uuid())
+  appointmentNo    String            @unique
+  salonId          String
+  salon            Salon             @relation(fields: [salonId], references: [id])
+  customerId       String?
+  customer         Customer?         @relation(fields: [customerId], references: [id])
+  customerName     String
+  customerPhone    String
+  customerGender   String? // MALE, FEMALE
+  date             String // "2026-11-25"
+  timeSlot         String // "14:00"
+  status           String            @default("PENDING") // PENDING, CONFIRMED, IN_PROGRESS, DONE, CANCELLED, NO_SHOW
+  totalPrice       Float             @default(0.0)
+  discount         Float             @default(0.0)
+  finalPrice       Float             @default(0.0)
+  paymentStatus    String            @default("UNPAID") // UNPAID, PAID, PARTIAL
+  paymentMethod    String? // CASH, INSTAPAY, CARD
+  notes            String?
+  source           String            @default("WEBSITE") // WEBSITE, WHATSAPP, WALK_IN, PHONE
+  partnerBookingId String?
+  partnerSynced    Boolean           @default(false)
+  createdAt        DateTime          @default(now())
+  updatedAt        DateTime          @updatedAt
+  items            AppointmentItem[]
 }
 
 model AppointmentItem {
